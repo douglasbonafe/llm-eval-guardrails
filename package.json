@@ -68,5 +68,8 @@
     "node": ">=20.0.0"
   },
   "author": "Douglas Bonafé",
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "undici": "7.30.2"
+  }
 }
