@@ -22,15 +22,15 @@
     "baseline:update": "tsx src/cli.ts snapshot --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --version good"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.27.0",
+    "@anthropic-ai/sdk": "^1.16.0",
     "chalk": "^4.1.2",
     "commander": "^12.1.0",
     "dotenv": "^16.4.5",
-    "openai": "^4.57.0",
-    "zod": "^3.23.8"
+    "openai": "^7.66.0",
+    "zod": "^4.6.7"
   },
   "optionalDependencies": {
-    "@qdrant/js-client-rest": "^1.11.0",
+    "@qdrant/js-client-rest": "^1.18.0",
     "pg": "^8.12.0",
     "pgvector": "^0.2.0"
   },
@@ -39,7 +39,7 @@
     "@types/pg": "^8.11.0",
     "tsx": "^4.19.0",
     "typescript": "^5.5.4",
-    "vitest": "^2.0.5"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "llm",
@@ -65,7 +65,7 @@
     "ci"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "author": "Douglas Bonafé",
   "license": "MIT"

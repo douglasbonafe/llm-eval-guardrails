@@ -34,7 +34,6 @@ export class AnthropicProvider implements LLMProvider {
       system: system || undefined,
       messages,
       max_tokens: options.maxTokens ?? 1024,
-      temperature: options.temperature ?? 0,
     });
 
     const text = res.content

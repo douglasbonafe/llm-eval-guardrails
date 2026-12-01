@@ -68,7 +68,7 @@ SELF-TEST OK: the gate blocked this run and caught all 13 injected defects.
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 20 or newer
 - npm
 - No API key is required to run the default suite, tests, or examples.
 
@@ -98,11 +98,11 @@ npm run gate -- gate --suite examples/suite.ts
 That's the whole loop working with no configuration. To evaluate a real model, copy the env template and fill in a key:
 
 ```bash
-cp .env.local .env
+cp .env.example .env
 # edit .env — see the next section for a free key
 ```
 
-`.env.local` is a committed example with every variable documented. Your real secrets go in `.env`, which is git-ignored.
+`.env.example` is a committed example with every variable documented. Your real secrets go in `.env`, which is git-ignored.
 
 ---
 
@@ -179,7 +179,7 @@ The judge is not calibrated against human labels here. Treat its grades as a con
 ## Recording a real model
 
 ```bash
-cp .env.local .env            # set LLM_PROVIDER, LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
+cp .env.example .env            # set LLM_PROVIDER, LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
 npm run record -- --dataset datasets --name llama-3.3-70b --out datasets/responses/llama-3.3-70b.json
 npm run gate -- --dataset datasets --responses datasets/responses/llama-3.3-70b.json
 ```
@@ -318,7 +318,7 @@ npx tsx src/cli.ts gate \
   --report eval-report.json
 ```
 
-In CI, that non-zero exit blocks the pipeline. The included workflow at `.github/workflows/ci.yml` type-checks, runs the tests across Node 18/20/22, runs the gate (offline, no secrets), uploads the JSON report as an artifact, and gates a `deploy` job behind it — so a quality drop stops the deploy.
+In CI, that non-zero exit blocks the pipeline. The included workflow at `.github/workflows/ci.yml` type-checks, runs the tests across Node 20/22/24, runs the gate (offline, no secrets), uploads the JSON report as an artifact, and gates a `deploy` job behind it — so a quality drop stops the deploy.
 
 To gate against a real model in CI, set repo secrets and export them in the gate step (commented example in the workflow):
 
@@ -369,7 +369,7 @@ docker run -p 6333:6333 qdrant/qdrant
 
 ## Configuration reference
 
-All configuration is environment variables, documented with links in `.env.local`. Load and validate it with `loadConfig()` (Zod-backed).
+All configuration is environment variables, documented with links in `.env.example`. Load and validate it with `loadConfig()` (Zod-backed).
 
 | Variable | Default | Description |
 |---|---|---|
@@ -377,7 +377,7 @@ All configuration is environment variables, documented with links in `.env.local
 | `LLM_BASE_URL` | — | OpenAI-compatible endpoint (Groq/DeepSeek base URL) |
 | `LLM_API_KEY` | — | Key for the OpenAI-compatible provider |
 | `LLM_MODEL` | `llama-3.3-70b-versatile` | Model under test |
-| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | — / `claude-3-5-haiku-20241022` | Anthropic config |
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | — / `claude-haiku-5-5` | Anthropic config |
 | `EMBEDDING_PROVIDER` | `local` | `local` (offline) or `openai` |
 | `EMBEDDING_API_KEY` / `EMBEDDING_MODEL` | — / `text-embedding-3-small` | OpenAI embeddings |
 | `VECTOR_STORE` | `memory` | `memory`, `pgvector`, or `qdrant` |

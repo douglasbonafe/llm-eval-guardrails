@@ -13,12 +13,12 @@ coverage/
 .llm-eval/snapshots/
 *.eval-report.json
 
-# Environment — the real secrets file is never committed.
-# .env.local IS committed on purpose: it is the documented example template.
+# Environment: only the documented template is committed.
 .env
-.env.development
-.env.production
-.env.test
+.env.*
+!.env.example
+*.pem
+*.key
 
 # Logs
 *.log
@@ -30,3 +30,5 @@ npm-debug.log*
 *.swp
 *.swo
 .DS_Store
+
+eval-report.json

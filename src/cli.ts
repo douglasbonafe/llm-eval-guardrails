@@ -91,7 +91,7 @@ async function buildRuntime({ opts }: Source): Promise<Runtime> {
 
   if (config.llmProvider === "mock") {
     throw new Error(
-      "A dataset needs a real model or recorded outputs. Pass --responses <file>, or set LLM_PROVIDER and a key in .env (see .env.local).",
+      "A dataset needs a real model or recorded outputs. Pass --responses <file>, or set LLM_PROVIDER and a key in .env (see .env.example).",
     );
   }
   const llm = createLLMProvider(config);
@@ -215,7 +215,7 @@ program
   .action(async (opts) => {
     const config = loadConfig();
     if (config.llmProvider === "mock") {
-      throw new Error("record needs a real model: set LLM_PROVIDER and a key in .env (see .env.local).");
+      throw new Error("record needs a real model: set LLM_PROVIDER and a key in .env (see .env.example).");
     }
     const cases = loadDataset(opts.dataset);
     const live = createLLMProvider(config);
