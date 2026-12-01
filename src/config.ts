@@ -1,10 +1,9 @@
 import { config as loadDotenv } from "dotenv";
 import { z } from "zod";
 
-// Load .env first (real secrets), then fall back to .env.local (the committed
-// example template). Values already set in the real environment win.
+// Real values come from .env (git-ignored). .env.example is documentation only and
+// is never loaded. Values already set in the real environment win.
 loadDotenv();
-loadDotenv({ path: ".env.local" });
 
 const num = (fallback: number) =>
   z
@@ -21,7 +20,7 @@ const ConfigSchema = z.object({
   llmTemperature: num(0),
 
   anthropicApiKey: z.string().optional(),
-  anthropicModel: z.string().default("claude-3-5-haiku-20241022"),
+  anthropicModel: z.string().default("claude-haiku-5-5"),
 
   embeddingProvider: z.enum(["local", "openai"]).default("local"),
   embeddingBaseUrl: z.string().optional(),

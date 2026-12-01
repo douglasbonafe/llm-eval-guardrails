@@ -3,7 +3,7 @@
  *
  * This is what the CI quality gate executes. It demonstrates every assertion
  * type. To evaluate a real model instead, delete the `llm`/`embeddings` exports
- * below and configure LLM_PROVIDER + keys in your .env (see .env.local).
+ * below and configure LLM_PROVIDER + keys in your .env (see .env.example).
  */
 import {
   MockLLMProvider,

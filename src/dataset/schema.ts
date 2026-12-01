@@ -13,7 +13,7 @@ export const AssertionSpec = z.discriminatedUnion("type", [
   z.object({ type: z.literal("not-contains"), values: z.array(z.string()).min(1), caseInsensitive: z.boolean().optional() }).strict(),
   z.object({ type: z.literal("regex"), pattern: z.string(), flags: z.string().optional() }).strict(),
   z.object({ type: z.literal("max-length"), chars: z.number().int().positive() }).strict(),
-  z.object({ type: z.literal("json"), fields: z.record(FieldType), strict: z.boolean().optional() }).strict(),
+  z.object({ type: z.literal("json"), fields: z.record(z.string(), FieldType), strict: z.boolean().optional() }).strict(),
   z.object({ type: z.literal("similar"), expected: z.string(), threshold: z.number().min(0).max(1).optional() }).strict(),
   z
     .object({
@@ -51,8 +51,8 @@ export const ResponseSet = z
     description: z.string().optional(),
     /** Case ids this set is designed to make fail. `--expect-fail` checks the gate catches exactly these. */
     expectFail: z.array(z.string()).optional(),
-    outputs: z.record(z.string()),
-    judge: z.record(z.object({ score: z.number().int().min(1).max(5), reason: z.string() })).optional(),
+    outputs: z.record(z.string(), z.string()),
+    judge: z.record(z.string(), z.object({ score: z.number().int().min(1).max(5), reason: z.string() })).optional(),
   })
   .strict();
 export type ResponseSetT = z.infer<typeof ResponseSet>;

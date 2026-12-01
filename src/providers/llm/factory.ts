@@ -23,7 +23,7 @@ export function createLLMProvider(config: AppConfig, mockResponder?: MockRespond
 
   if (config.llmProvider === "anthropic") {
     if (!config.anthropicApiKey) {
-      throw new Error("LLM_PROVIDER=anthropic requires ANTHROPIC_API_KEY. See .env.local for where to get it.");
+      throw new Error("LLM_PROVIDER=anthropic requires ANTHROPIC_API_KEY. See .env.example for where to get it.");
     }
     return new AnthropicProvider({
       apiKey: config.anthropicApiKey,
@@ -34,7 +34,7 @@ export function createLLMProvider(config: AppConfig, mockResponder?: MockRespond
   // openai / openai-compatible (OpenAI, Groq, DeepSeek, ...)
   if (!config.llmApiKey) {
     throw new Error(
-      "LLM_PROVIDER=openai requires LLM_API_KEY. Free options: Groq (https://console.groq.com/keys) or DeepSeek (https://platform.deepseek.com/api_keys). See .env.local.",
+      "LLM_PROVIDER=openai requires LLM_API_KEY. Free options: Groq (https://console.groq.com/keys) or DeepSeek (https://platform.deepseek.com/api_keys). See .env.example.",
     );
   }
   return new OpenAICompatibleProvider({
