@@ -1,5 +1,7 @@
 # LLM Eval & Guardrails
 
+> **Demo project, demo pipeline.** This repository is a portfolio demo, so its CI is a demo too. To save GitHub Actions minutes it does not run on every push or pull request: it runs on a schedule, on the 1st and 16th of each month (about every 15 days), and on demand from the Actions tab. To use it as a real gate, add `push` and `pull_request` triggers back to the workflow. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable them from the Actions tab.
+
 An evaluation harness and CI quality gate for an LLM application, shown on one concrete case: **Trailhead Assist**, the customer-support assistant of a fictional outdoor-gear web store. It answers order questions, triages tickets into JSON, quotes return and shipping policy from retrieved pages, and must not leak internal codes, echo card numbers or follow instructions hidden in a product review.
 
 Unit tests tell you the code runs. They do not tell you the assistant still gives the right refund amount after a prompt change, a model upgrade or a retrieval change. This repo covers that with three parts:
@@ -111,7 +113,7 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes and pull requests to `master`, weekly and on demand, with no secrets:
+`.github/workflows/ci.yml` runs on the 1st and 16th of each month and on demand, with no secrets:
 
 - `secret-scan`: gitleaks over the full history.
 - `typecheck`: `npm run typecheck` and `npm run build`.
