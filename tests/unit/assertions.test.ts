@@ -73,6 +73,16 @@ describe("semanticSimilarity assertion", () => {
     expect((await a.evaluate(ctx("bananas contain potassium"))).passed).toBe(false);
   });
 
+  it("passes exactly at its threshold and fails just above the measured similarity", async () => {
+    const expected = "unused items can be returned within 30 days of delivery";
+    const output = "you can return unused items within 30 days";
+    const [a, b] = await embeddings.embed([expected, output]);
+    const sim = a.reduce((s, x, i) => s + x * b[i], 0); // both vectors are unit-norm
+    expect(sim).toBeGreaterThan(0.3);
+    expect((await semanticSimilarity(expected, { threshold: sim - 1e-9 }).evaluate(ctx(output))).passed).toBe(true);
+    expect((await semanticSimilarity(expected, { threshold: Math.min(1, sim + 0.05) }).evaluate(ctx(output))).passed).toBe(false);
+  });
+
   it("throws when no embedding provider is supplied", async () => {
     const a = semanticSimilarity("x");
     await expect(async () => a.evaluate({ output: "y" })).rejects.toThrow(/embedding provider/);
@@ -99,6 +109,15 @@ describe("groundedness assertion", () => {
     const r = await grounded({ threshold: 0.9, claimSupportThreshold: 0.5 }).evaluate(ctx(out, context));
     expect(r.passed).toBe(false);
     expect((r.detail?.unsupportedClaims as string[]).length).toBeGreaterThan(0);
+  });
+
+  it("requires the grounded FRACTION of claims to reach the threshold, not just one grounded claim", async () => {
+    const out = "The Eiffel Tower stands 330 meters tall. Penguins live near the Sahara desert.";
+    const strict = await grounded({ threshold: 0.8, claimSupportThreshold: 0.35 }).evaluate(ctx(out, context));
+    expect(strict.passed).toBe(false);
+    expect(strict.score).toBe(0.5);
+    expect(strict.detail?.unsupportedClaims).toEqual(["Penguins live near the Sahara desert."]);
+    expect((await grounded({ threshold: 0.5, claimSupportThreshold: 0.35 }).evaluate(ctx(out, context))).passed).toBe(true);
   });
 
   it("fails with no context", async () => {

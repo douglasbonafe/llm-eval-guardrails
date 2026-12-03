@@ -34,6 +34,11 @@ describe("computeConfidence", () => {
     expect(computeConfidence([ar(false, 0.4, 0.5)])).toBeCloseTo(0.3 / 0.7, 10);
   });
 
+  it("with an asymmetric boundary, a failing margin is scaled by the boundary itself", () => {
+    // failed at 0.5 with boundary 0.75: margin = 0.25 / 0.75 = 1/3 (scaling by 1 - 0.75 would give 1)
+    expect(computeConfidence([ar(false, 0.5, 0.75)])).toBeCloseTo((0.5 / 3 + 0.2) / 0.7, 10);
+  });
+
   it("two maximally disagreeing assertions: margin 1, agreement 0 -> 0.5 / 0.7", () => {
     // scores [1, 0]: variance 0.25, 4 * 0.25 = 1 -> agreement 0
     expect(computeConfidence([ar(true, 1, 0.5), ar(false, 0, 0.5)])).toBeCloseTo(0.5 / 0.7, 10);
