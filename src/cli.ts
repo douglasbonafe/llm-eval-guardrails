@@ -142,7 +142,7 @@ addSourceOptions(program.command("gate").description("Run an eval and enforce th
       const baseline = store.load(opts.baseline);
       if (!baseline) {
         // A named baseline that is missing must not turn the check off silently.
-        console.error(chalk.red(`\nBaseline "${opts.baseline}" not found. Create it with: snapshot --version ${opts.baseline}`));
+        console.error(chalk.red(`\nBaseline "${opts.baseline}" not found. Create it with: snapshot --name ${opts.baseline}`));
         process.exit(2);
       }
       regression = detectRegressions(baseline, run);
@@ -196,14 +196,14 @@ addSourceOptions(program.command("gate").description("Run an eval and enforce th
   });
 
 addSourceOptions(program.command("snapshot").description("Run an eval and save the outcome as a baseline snapshot"))
-  .requiredOption("-v, --version <version>", "baseline version label to save as")
+  .requiredOption("-n, --name <label>", "label to save the baseline under (load it later with gate --baseline <label>)")
   .action(async (opts) => {
     const config = loadConfig();
     const rt = await buildRuntime({ opts });
     const run = await new EvalRunner({ llm: rt.llm, embeddings: rt.embeddings, judge: rt.judge }).run(rt.cases);
     const store = new SnapshotStore(opts.snapshotDir ?? config.snapshotDir);
-    const p = store.save(snapshotFromRun(run, opts.version));
-    console.log(chalk.green(`Snapshot "${opts.version}" saved to ${p} (${run.total} cases).`));
+    const p = store.save(snapshotFromRun(run, opts.name));
+    console.log(chalk.green(`Snapshot "${opts.name}" saved to ${p} (${run.total} cases).`));
   });
 
 program

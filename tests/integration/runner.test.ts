@@ -37,7 +37,12 @@ describe("EvalRunner", () => {
     expect(run.total).toBe(2);
     expect(run.passed).toBe(2);
     expect(run.passRate).toBe(1);
-    expect(run.meanConfidence).toBeGreaterThan(0);
+    // Both cases pass decisively (margin 1, agreement 1). The mock reports a pseudo-logprob of
+    // -0.05 - 0.5 * min(1, distinctChars / 40): "Paris" has 5 distinct chars -> -0.1125,
+    // "Hello Douglas welcome" has 12 -> -0.2. Confidence = 0.5 + 0.2 + 0.3 * exp(logprob).
+    const expected = (0.7 + 0.3 * Math.exp(-0.1125) + 0.7 + 0.3 * Math.exp(-0.2)) / 2;
+    expect(run.meanConfidence).toBeCloseTo(expected, 10);
+    expect(run.meanScore).toBe(1);
     expect(run.runId).toBe("run-fixed");
   });
 

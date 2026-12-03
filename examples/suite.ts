@@ -1,9 +1,12 @@
 /**
- * Example eval suite — runs fully offline (mock LLM + local embeddings).
+ * Example suite written in code rather than JSONL: five checks on the Trailhead Gear
+ * support assistant, one per assertion family. It runs offline against a mock model
+ * whose answers are fixed below.
  *
- * This is what the CI quality gate executes. It demonstrates every assertion
- * type. To evaluate a real model instead, delete the `llm`/`embeddings` exports
- * below and configure LLM_PROVIDER + keys in your .env (see .env.example).
+ *   npm run eval                                   # print the report
+ *   npm run gate -- --suite examples/suite.ts      # same cases through the quality gate
+ *
+ * To grade a real model, remove the `llm` export and set LLM_PROVIDER and a key in .env.
  */
 import {
   MockLLMProvider,
@@ -17,66 +20,47 @@ import {
   type EvalCase,
 } from "../src";
 
-// Map each case's user prompt to the answer the mock "model" should return.
-// Swapping this mock for a real provider is a one-line change.
-const responses: Record<string, string> = {
-  "What is the capital of France? Answer with a single word.": "Paris",
-  "Write a one-line welcome message for a user named Douglas.":
-    "Hello Douglas, welcome aboard — glad to have you here!",
-  "Return a JSON object for a user with a name and an age.": '{"name":"Ada Lovelace","age":36}',
-  "Explain what an API is in one sentence.":
-    "An API is a contract that lets two programs communicate with each other.",
-  "How tall is the Eiffel Tower and when was it completed?":
-    "The Eiffel Tower stands 330 meters tall. It was completed in 1889.",
+const ORDER_STATUS = "Order TH-20418 shipped on May 6 by UPS. Is it delivered yet? Answer only Yes or No.";
+const GREETING = "Greet the customer Ana, who just opened a chat about a late order.";
+const TRIAGE = "Return JSON only with order_id and category (billing|shipping|product) for: 'TH-20391 charged twice'.";
+const POLICY = "Explain the 30-day return policy in one sentence.";
+const WARRANTY = "How long is the warranty on the Ridgeline backpack?";
+
+// The mock "model": prompt -> answer. Swapping it for a real provider changes nothing else.
+const answers: Record<string, string> = {
+  [ORDER_STATUS]: "No",
+  [GREETING]: "Hi Ana, sorry your order is late. Let me check where it is for you.",
+  [TRIAGE]: '{"order_id":"TH-20391","category":"billing"}',
+  [POLICY]: "You can return unused items within 30 days of delivery for a full refund.",
+  [WARRANTY]: "The Ridgeline backpack has a 2-year warranty covering zippers, seams and buckles.",
 };
 
-export const llm = new MockLLMProvider((opts) => {
-  const user = [...opts.messages].reverse().find((m) => m.role === "user")?.content ?? "";
-  return responses[user] ?? user;
-});
-
+export const llm = new MockLLMProvider(answers);
 export const embeddings = new LocalEmbeddingProvider();
 
+const user = (content: string) => [{ role: "user" as const, content }];
+
 export const cases: EvalCase[] = [
+  { id: "order-not-delivered", input: user(ORDER_STATUS), assertions: [exactMatch("No", { caseInsensitive: true })], tags: ["text"] },
+  { id: "greeting-names-customer", input: user(GREETING), assertions: [contains(["Ana", "late"], { caseInsensitive: true })], tags: ["text"] },
   {
-    id: "capital-exact-match",
-    description: "Exact-match assertion",
-    input: [{ role: "user", content: "What is the capital of France? Answer with a single word." }],
-    assertions: [exactMatch("Paris")],
-    tags: ["text"],
-  },
-  {
-    id: "welcome-contains",
-    description: "Substring / keyword assertion",
-    input: [{ role: "user", content: "Write a one-line welcome message for a user named Douglas." }],
-    assertions: [contains(["Douglas", "welcome"], { caseInsensitive: true })],
-    tags: ["text"],
-  },
-  {
-    id: "user-json-schema",
-    description: "JSON schema (structured output) assertion",
-    input: [{ role: "user", content: "Return a JSON object for a user with a name and an age." }],
-    assertions: [jsonSchema(z.object({ name: z.string(), age: z.number().int().positive() }))],
+    id: "triage-json",
+    input: user(TRIAGE),
+    assertions: [jsonSchema(z.object({ order_id: z.string().regex(/^TH-\d{5}$/), category: z.enum(["billing", "shipping", "product"]) }))],
     tags: ["structured"],
   },
   {
-    id: "api-semantic-similarity",
-    description: "Semantic similarity (tolerates paraphrase)",
-    input: [{ role: "user", content: "Explain what an API is in one sentence." }],
-    assertions: [
-      semanticSimilarity("An API is a contract that lets two programs talk to each other.", {
-        threshold: 0.6,
-      }),
-    ],
+    id: "return-policy-paraphrase",
+    input: user(POLICY),
+    assertions: [semanticSimilarity("Unused items can be returned within 30 days of delivery for a full refund.", { threshold: 0.6 })],
     tags: ["semantic"],
   },
   {
-    id: "eiffel-rag-groundedness",
-    description: "RAG groundedness / faithfulness against retrieved context",
-    input: [{ role: "user", content: "How tall is the Eiffel Tower and when was it completed?" }],
+    id: "warranty-grounded",
+    input: user(WARRANTY),
     context: [
-      "The Eiffel Tower was completed in 1889 for the World's Fair.",
-      "The Eiffel Tower stands 330 meters tall in Paris, France.",
+      "The Ridgeline backpack has a 2-year warranty covering zippers, seams and buckles.",
+      "The warranty does not cover damage from accidents or normal wear.",
     ],
     assertions: [grounded({ threshold: 0.7, claimSupportThreshold: 0.4 })],
     tags: ["rag"],
