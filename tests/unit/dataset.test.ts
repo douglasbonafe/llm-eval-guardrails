@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadDataset } from "../../src/dataset/loader";
+import type { AssertionContext } from "../../src/types";
 
 const dirs: string[] = [];
 function dataset(files: Record<string, string>): string {
@@ -50,5 +51,15 @@ describe("loadDataset", () => {
 
   it("fails on a directory with no .jsonl files", () => {
     expect(() => loadDataset(dataset({ "notes.txt": "x" }))).toThrow(/No \.jsonl files/);
+  });
+
+  it("a json assertion with strict: true rejects extra keys; without it they are allowed", async () => {
+    const line = (id: string, strict?: boolean) =>
+      JSON.stringify({ id, prompt: "p", assertions: [{ type: "json", fields: { order_id: "string" }, ...(strict === undefined ? {} : { strict }) }] });
+    const [strictCase, looseCase] = loadDataset(dataset({ "a.jsonl": line("strict", true) + "\n" + line("loose") }));
+    const out: AssertionContext = { output: '{"order_id":"TH-1","note":"extra"}' };
+    expect((await strictCase.assertions[0].evaluate(out)).passed).toBe(false);
+    expect((await looseCase.assertions[0].evaluate(out)).passed).toBe(true);
+    expect((await strictCase.assertions[0].evaluate({ output: '{"order_id":"TH-1"}' })).passed).toBe(true);
   });
 });

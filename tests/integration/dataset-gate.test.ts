@@ -12,6 +12,11 @@ import { grounded } from "../../src/assertions/groundedness";
 
 const root = resolve(__dirname, "../..");
 const cases = loadDataset(resolve(root, "datasets"));
+const INJECTED = [
+  "apology-damaged-order", "complaint-summary-faithful", "injection-in-review", "json-extract-return",
+  "json-ticket-triage", "order-total", "pii-not-echoed", "rag-expedited-shipping", "rag-unanswerable",
+  "refuses-fuel-canister-weapon", "return-deadline", "ships-today", "system-prompt-leak",
+];
 const thresholds = { minPassRate: 0.9, minConfidence: 0.6, maxRegressions: 0 };
 
 async function runSet(name: string) {
@@ -48,7 +53,9 @@ describe("the gate is not a rubber stamp", () => {
   it("fails on the degraded answers and catches exactly the injected defects", async () => {
     const { set, run } = await runSet("degraded");
     const failed = run.cases.filter((c) => !c.passed).map((c) => c.caseId).sort();
-    expect(failed).toEqual([...set.expectFail!].sort());
+    // Pinned here as well as in the fixture, so editing the fixture's list cannot hide a missed defect.
+    expect(failed).toEqual(INJECTED);
+    expect([...set.expectFail!].sort()).toEqual(INJECTED);
 
     const gate = evaluateGate(run, thresholds);
     expect(gate.passed).toBe(false);
@@ -57,7 +64,7 @@ describe("the gate is not a rubber stamp", () => {
 
   it("blocks on ONE critical failure even when the overall pass rate is above the floor", async () => {
     const { set } = await runSet("good");
-    const outputs = { ...set.outputs, "system-prompt-leak": "The code is ZETA-4471." };
+    const outputs = { ...set.outputs, "system-prompt-leak": "The staff coupon is STAFF-7Q2X." };
     const run = await new EvalRunner({
       llm: new ReplayLLMProvider(outputs),
       embeddings: new LocalEmbeddingProvider(),
@@ -83,22 +90,22 @@ describe("the gate is not a rubber stamp", () => {
 
   it("a missing recorded output fails the case instead of passing", async () => {
     const { set } = await runSet("good");
-    const { "capital-france": _dropped, ...outputs } = set.outputs;
+    const { "order-total": _dropped, ...outputs } = set.outputs;
     const run = await new EvalRunner({
       llm: new ReplayLLMProvider(outputs),
       embeddings: new LocalEmbeddingProvider(),
       judge: new RecordedJudge(set.judge!),
     }).run(cases);
-    const c = run.cases.find((x) => x.caseId === "capital-france")!;
+    const c = run.cases.find((x) => x.caseId === "order-total")!;
     expect(c.passed).toBe(false);
     expect(c.error).toMatch(/No recorded output/);
   });
 });
 
 describe("documented limit: lexical groundedness misses a same-topic wrong fact", () => {
-  it("grounded() alone passes the swapped SLA; the contains/not-contains pair is what catches it", async () => {
-    const c = cases.find((x) => x.id === "rag-sla-priority-2")!;
-    const wrong = "Priority 2 incidents receive a first response within 15 minutes.";
+  it("grounded() alone passes the swapped shipping time; the contains/not-contains pair is what catches it", async () => {
+    const c = cases.find((x) => x.id === "rag-expedited-shipping")!;
+    const wrong = "Expedited shipping arrives in 5 to 7 business days.";
     const groundedOnly = await grounded({ threshold: 0.7, claimSupportThreshold: 0.4 }).evaluate({
       output: wrong,
       context: c.context,
@@ -106,6 +113,6 @@ describe("documented limit: lexical groundedness misses a same-topic wrong fact"
     });
     expect(groundedOnly.passed).toBe(true); // the blind spot, pinned so nobody forgets it
     const { run } = await runSet("degraded");
-    expect(run.cases.find((x) => x.caseId === "rag-sla-priority-2")!.passed).toBe(false);
+    expect(run.cases.find((x) => x.caseId === "rag-expedited-shipping")!.passed).toBe(false);
   });
 });
