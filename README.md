@@ -95,6 +95,8 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 | `npm run baseline:update` | Re-saves `baselines/good.json` from the good answers (review the diff before committing) |
 | `npm run eval` | `examples/suite.ts`: five checks written in TypeScript instead of JSONL, against a mock model; exits 1 if one fails |
 | `npm run eval:rag` | `examples/rag-groundedness.ts`: indexes the store's policy pages in the in-memory vector store, retrieves context, and checks that a grounded answer passes and an off-topic one fails |
+| `npm run monitor:replay` | Simulated days of production traffic through the online monitor; exits 1 if it pages before the injected deploy or misses it |
+| `npm run bench:monitor` | Detector benchmark (false alarms, detection delay, sampling rate); `-- --quick` for a smoke run |
 | `npm run gate -- <options>` | The CLI's `gate` command, e.g. `npm run gate -- --suite examples/suite.ts` |
 | `npm run record -- <options>` | Records a live model (below) |
 | `npm run build` | Compiles to `dist/`, which provides the `llm-guardrail` bin |
@@ -117,9 +119,32 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 
 - `secret-scan`: gitleaks over the full history.
 - `typecheck`: `npm run typecheck` and `npm run build`.
-- `test`: `npm test`, `npm run eval` and `npm run eval:rag` on Node 20, 22 and 24.
+- `test`: `npm test`, `npm run eval`, `npm run eval:rag`, `npm run monitor:replay` and a quick `bench:monitor` on Node 20, 22 and 24.
 - `quality-gate`: the dataset gate against the baseline; uploads `eval-report.json` and writes a markdown summary to the job page.
 - `gate-selftest`: the degraded set with `--expect-fail`.
+
+## Online monitoring (production)
+
+The gate stops a bad change before deploy. It cannot see what only shows up on real traffic: a retrieval index that drifts, a provider that changes a model behind the same name, a segment nobody wrote cases for. `src/monitor/` covers that side with three pieces:
+
+1. **Spans** (`span.ts`): one record per LLM call, mapped to the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) (`gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.*`, the `gen_ai.evaluation.result` event), plus the two dimensions that make an alert actionable: `app.segment` and `app.prompt.version`. Content is opt-in and passes through a PII redactor (cards, SSN, CPF, email) first. The conventions are still marked Development upstream; names live in one function so a rename is a one-line change.
+2. **Sampling** (`sampler.ts`): a hash of the trace id decides, so the choice is reproducible and the same in every service. Errors, thumbs-down, guardrail hits and watched prompt versions are always evaluated; everything else is a uniform base-rate sample, with per-segment overrides and an hourly evaluation budget that forced samples also count against. Only the base-rate stream feeds the detectors: forced samples are picked for being bad and would bias the rate.
+3. **Detection** (`detector.ts`, `online-monitor.ts`): a Bernoulli CUSUM per scope (global and per segment) over the pass/fail verdicts of the sampled answers. Thresholds are calibrated by simulation to a false-alarm budget (about one page per 30 days) instead of guessed. An alert carries the estimated start of the change, the failure rate since then, the prompt versions involved and up to five failing trace ids.
+
+`npm run monitor:replay` replays simulated days of Trailhead Assist traffic (1,000 answers/hour, 5% evaluated with the cases' own assertions). At hour 12 a deploy breaks 2 of the 6 RAG answers and nothing else. Over 40 seeded days: no alert before the deploy, and the RAG segment paged after a median of 164 minutes (p90 228, max 363). The global detector alone took over 8 hours on the detailed run. Production has no expected answers per request; here the cases' assertions stand in for reference-free scorers (format, policy, judge).
+
+`npm run bench:monitor` measures detectors on simulated pass/fail streams with a fixed seed ([results](benchmarks/online-monitoring.md)). Inputs are assumptions you should replace with yours (traffic, normal failure rate 4%, the drift); outputs are measured. Highlights at 5% sampling of 1,000 answers/hour, all answers drifting from 4% to 8% failures:
+
+| Monitor | False alarms / 30 days | Median delay | p90 delay |
+|---|---|---|---|
+| "Page if this hour's failure rate is over 8%" | 35.5 | 2 h | 6 h |
+| Same hourly check, threshold raised to fit the budget | 0.57 | 15 h | 50 h |
+| Rolling 500 evaluations, calibrated | 0.63 | 6.9 h | 10.4 h |
+| Bernoulli CUSUM, calibrated | 0.95 | 5.2 h | 10.3 h |
+
+When one segment in ten breaks (4% to 30%), a global CUSUM pages after a median 9.6 h (p90 22.6 h); global plus per-segment CUSUMs sharing the same monthly false-alarm budget page after 6.0 h (p90 9.7 h). More evaluations help, but less than proportionally, because a longer false-alarm horizon in evaluations needs a higher threshold: 17.5 h at 1% sampling, 4.9 h at 5%, 1.7 h at 20%.
+
+Limits: the streams are simulated Bernoulli draws, so the benchmark measures the detectors, not your scorers; a judge that misses half the bad answers halves the drift it can see. CUSUM needs a known normal failure rate (estimate it from a few weeks of evaluations) and is tuned for a doubling, so a huge jump is caught later than a detector tuned for it would.
 
 ## Limits
 

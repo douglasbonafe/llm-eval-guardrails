@@ -1,0 +1,164 @@
+{
+  "generatedBy": "examples/monitor-benchmark.ts",
+  "note": "Simulated pass/fail streams with a fixed seed. Inputs are the assumptions in config; outputs are measured.",
+  "quick": false,
+  "config": {
+    "seed": 20261215,
+    "trafficPerHour": 1000,
+    "sampleRate": 0.05,
+    "p0": 0.04,
+    "p1Design": 0.08,
+    "falseAlarmEveryDays": 30,
+    "segments": 10,
+    "segmentBrokenFailRate": 0.3,
+    "globalDriftFailRate": 0.08,
+    "rollingWindow": 500,
+    "runs": 1000,
+    "calibrationRuns": 200,
+    "maxDelayDays": 14,
+    "sampleRateSweep": [
+      0.01,
+      0.02,
+      0.05,
+      0.1,
+      0.2
+    ]
+  },
+  "calibration": {
+    "hourlyCalibratedMaxFailures": 7,
+    "cusumH": 5.947,
+    "rollingWindowMaxFailures": 34,
+    "hourlyMaxFailures": 4,
+    "cusumHGlobalInSegmentedMonitor": 8.367,
+    "cusumHPerSegment": 5.989,
+    "cusumH@0.01": 4.354,
+    "cusumH@0.02": 5.023,
+    "cusumH@0.05": 5.741,
+    "cusumH@0.1": 6.555,
+    "cusumH@0.2": 7.401
+  },
+  "rows": [
+    {
+      "scenario": "A: all answers 4% -> 8%",
+      "monitor": "Hourly rate > 8% (uncalibrated)",
+      "sampleRate": 0.05,
+      "evalsPerDay": 1200,
+      "falseAlarmsPer30Days": 35.52,
+      "medianDelayHours": 2,
+      "p90DelayHours": 6,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 80
+    },
+    {
+      "scenario": "A: all answers 4% -> 8%",
+      "monitor": "Hourly rate, calibrated (> 7 of 50)",
+      "sampleRate": 0.05,
+      "evalsPerDay": 1200,
+      "falseAlarmsPer30Days": 0.57,
+      "medianDelayHours": 15,
+      "p90DelayHours": 50,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 600
+    },
+    {
+      "scenario": "A: all answers 4% -> 8%",
+      "monitor": "Rolling 500 evals, calibrated",
+      "sampleRate": 0.05,
+      "evalsPerDay": 1200,
+      "falseAlarmsPer30Days": 0.63,
+      "medianDelayHours": 6.9,
+      "p90DelayHours": 10.4,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 276
+    },
+    {
+      "scenario": "A: all answers 4% -> 8%",
+      "monitor": "Bernoulli CUSUM, calibrated",
+      "sampleRate": 0.05,
+      "evalsPerDay": 1200,
+      "falseAlarmsPer30Days": 0.95,
+      "medianDelayHours": 5.2,
+      "p90DelayHours": 10.3,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 208
+    },
+    {
+      "scenario": "B: 1 of 10 segments 4% -> 30%",
+      "monitor": "Global CUSUM only",
+      "sampleRate": 0.05,
+      "evalsPerDay": 1200,
+      "falseAlarmsPer30Days": 1,
+      "medianDelayHours": 9.6,
+      "p90DelayHours": 22.6,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 249
+    },
+    {
+      "scenario": "B: 1 of 10 segments 4% -> 30%",
+      "monitor": "Global + 10 per-segment CUSUMs",
+      "sampleRate": 0.05,
+      "evalsPerDay": 1200,
+      "falseAlarmsPer30Days": 1.03,
+      "medianDelayHours": 6,
+      "p90DelayHours": 9.7,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 156
+    },
+    {
+      "scenario": "C: sample-rate sweep, all answers 4% -> 8%",
+      "monitor": "Bernoulli CUSUM, calibrated",
+      "sampleRate": 0.01,
+      "evalsPerDay": 240,
+      "falseAlarmsPer30Days": 1.02,
+      "medianDelayHours": 17.5,
+      "p90DelayHours": 38.9,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 700
+    },
+    {
+      "scenario": "C: sample-rate sweep, all answers 4% -> 8%",
+      "monitor": "Bernoulli CUSUM, calibrated",
+      "sampleRate": 0.02,
+      "evalsPerDay": 480,
+      "falseAlarmsPer30Days": 0.9,
+      "medianDelayHours": 10.5,
+      "p90DelayHours": 21.8,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 418
+    },
+    {
+      "scenario": "C: sample-rate sweep, all answers 4% -> 8%",
+      "monitor": "Bernoulli CUSUM, calibrated",
+      "sampleRate": 0.05,
+      "evalsPerDay": 1200,
+      "falseAlarmsPer30Days": 1.23,
+      "medianDelayHours": 4.9,
+      "p90DelayHours": 10.6,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 197
+    },
+    {
+      "scenario": "C: sample-rate sweep, all answers 4% -> 8%",
+      "monitor": "Bernoulli CUSUM, calibrated",
+      "sampleRate": 0.1,
+      "evalsPerDay": 2400,
+      "falseAlarmsPer30Days": 1.08,
+      "medianDelayHours": 2.9,
+      "p90DelayHours": 6.1,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 116
+    },
+    {
+      "scenario": "C: sample-rate sweep, all answers 4% -> 8%",
+      "monitor": "Bernoulli CUSUM, calibrated",
+      "sampleRate": 0.2,
+      "evalsPerDay": 4800,
+      "falseAlarmsPer30Days": 0.82,
+      "medianDelayHours": 1.7,
+      "p90DelayHours": 3.2,
+      "missedPct": 0,
+      "extraBadAnswersAtMedian": 67
+    }
+  ],
+  "runtimeSeconds": 87.9
+}
