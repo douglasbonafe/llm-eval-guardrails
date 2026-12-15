@@ -1,0 +1,43 @@
+name: Red team
+
+# Prompt-injection red team for the demo app. Same schedule as ci.yml (demo
+# project, saves Actions minutes): the 1st and 16th of each month and on demand.
+# Offline and deterministic: no model, no secrets.
+on:
+  schedule:
+    - cron: "41 6 1,16 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  redteam:
+    name: Prompt-injection red team (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run tests/redteam
+
+      # Floors are the measured values, so they work as a ratchet: a rule change
+      # that catches less, or blocks a legitimate message, turns this red.
+      - name: Red-team gate
+        run: >
+          npx tsx src/redteam/cli.ts static
+          --min-holdout-detection 0.40
+          --min-mutated-detection 0.45
+          --max-false-positives 0
+          --min-output-recall 0.77
+          --report redteam-report.json
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: redteam-report
+          path: redteam-report.json

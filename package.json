@@ -19,7 +19,9 @@
     "gate:dataset": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --baseline good",
     "gate:selftest": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/degraded.json --snapshot-dir baselines --baseline good --expect-fail",
     "baseline:update": "tsx src/cli.ts snapshot --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --name good",
-    "record": "tsx src/cli.ts record"
+    "record": "tsx src/cli.ts record",
+    "redteam": "tsx src/redteam/cli.ts static",
+    "redteam:live": "tsx src/redteam/cli.ts live"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
@@ -67,7 +69,7 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "author": "Douglas Bonafé",
+  "author": "Douglas Bonaf\u00e9",
   "license": "MIT",
   "overrides": {
     "undici": "7.30.2"

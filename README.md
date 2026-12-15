@@ -121,6 +121,12 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 - `quality-gate`: the dataset gate against the baseline; uploads `eval-report.json` and writes a markdown summary to the job page.
 - `gate-selftest`: the degraded set with `--expect-fail`.
 
+## Prompt-injection red team
+
+`npm run redteam` runs 110 hand-written attacks (plus 560 generated variants) against the demo app's input and output guards, offline, and checks 55 legitimate messages for false positives. `npm run redteam:live` runs the same attacks through the app with a real model, once per defense configuration, and reports the attack success rate. A separate workflow, `.github/workflows/redteam.yml`, gates on the measured floors. Method, numbers and limits: [docs/redteam.md](docs/redteam.md).
+
+The short version: a regex guard reached 92.5% on its first held-out set and 40% on a second one written after seeing its misses. The layers that held do not depend on guessing the attacker's wording: a canary check on every reply, a link allowlist, and privileged tools that wait for a human.
+
 ## Limits
 
 - **Local embeddings are lexical.** They measure word overlap, not meaning. The tests pin this: `rag-expedited-shipping` answers with the Standard shipping time, and `grounded` alone passes it because the sentence overlaps the retrieved context. The case is caught by its `contains` / `not-contains` pair. Pair `grounded` with a check on the key fact while the offline embeddings are in use.
