@@ -1,0 +1,5 @@
+# Copy to .github/CODEOWNERS. Whoever owns the spec approves changes to the
+# acceptance tests and to their lock. The implementer cannot do it alone.
+/modules/**/spec.md        @your-org/qa
+/suites/accepted/          @your-org/qa
+/acceptance.lock.json      @your-org/qa

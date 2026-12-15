@@ -1,0 +1,5 @@
+{
+  "suites/accepted/coupon.test.ts": "33f2a88cae36456756c296d55fa21a33e64cc305d99f8a558a8f69845a9b1036",
+  "suites/accepted/refund.test.ts": "40f12c69149d76774e947b8603b653e92dd0754ee8421befbe7170304b8d8e96",
+  "suites/accepted/shipping.test.ts": "135b21947fcdf91632695d7f001d5ee62cde42ffe1c35fb5797e01867a2c8bed"
+}

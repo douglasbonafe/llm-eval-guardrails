@@ -121,6 +121,10 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 - `quality-gate`: the dataset gate against the baseline; uploads `eval-report.json` and writes a markdown summary to the job page.
 - `gate-selftest`: the degraded set with `--expect-fail`.
 
+## Patterns
+
+- [`patterns/blind-test-writer`](patterns/blind-test-writer): an agent writes acceptance tests from the spec without seeing the code, the tests are locked, and seeded bugs prove they catch something. Includes an 18-run pilot: with the spec the agent caught 42/42 seeded bugs, without it 10/42, and 50 of its tests asserted the bugs as correct.
+
 ## Limits
 
 - **Local embeddings are lexical.** They measure word overlap, not meaning. The tests pin this: `rag-expedited-shipping` answers with the Standard shipping time, and `grounded` alone passes it because the sentence overlaps the retrieved context. The case is caught by its `contains` / `not-contains` pair. Pair `grounded` with a check on the key fact while the offline embeddings are in use.

@@ -1,0 +1,9 @@
+[
+  { "id": "coupon-expiry-day-rejected", "bug": "Coupon rejected on its expiry day", "find": "input.today > coupon.expiresOn", "replace": "input.today >= coupon.expiresOn" },
+  { "id": "coupon-minimum-counts-sale", "bug": "Sale items count toward the minimum spend", "find": "if (eligibleSubtotal < coupon.minSubtotalCents)", "replace": "if (fullSubtotal < coupon.minSubtotalCents)" },
+  { "id": "coupon-percent-on-sale-items", "bug": "Percent discount applied to sale items too", "find": "Math.floor((eligibleSubtotal * coupon.value) / 100 + 0.5)", "replace": "Math.floor((fullSubtotal * coupon.value) / 100 + 0.5)" },
+  { "id": "coupon-cap-ignored", "bug": "maxDiscountCents is not applied", "find": "  if (coupon.maxDiscountCents !== undefined) discount = Math.min(discount, coupon.maxDiscountCents);\n", "replace": "" },
+  { "id": "coupon-case-sensitive", "bug": "Code lookup is case sensitive and does not trim", "find": "const typed = input.typedCode.trim().toLowerCase();\n  const coupon = input.catalog.find((c) => c.code.toLowerCase() === typed);", "replace": "const typed = input.typedCode;\n  const coupon = input.catalog.find((c) => c.code === typed);" },
+  { "id": "coupon-fixed-not-capped", "bug": "Fixed discount can exceed the eligible subtotal", "find": ": Math.min(coupon.value, eligibleSubtotal);", "replace": ": coupon.value;" },
+  { "id": "coupon-stacking-allowed", "bug": "A second coupon is accepted", "find": "  if (input.appliedCodes.length > 0) return fail(\"not_stackable\");\n", "replace": "" }
+]
