@@ -34,6 +34,9 @@ export class AnthropicProvider implements LLMProvider {
       system: system || undefined,
       messages,
       max_tokens: options.maxTokens ?? 1024,
+      // Deliberately no temperature / seed: current Claude models reject non-default
+      // sampling parameters with a 400, and the API has no seed. Repeatability has to
+      // come from the test design (repeated runs + statistics), not from a knob.
     });
 
     const text = res.content

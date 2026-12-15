@@ -15,6 +15,10 @@
     "demo": "npm run gate:dataset && npm run gate:selftest",
     "eval": "tsx examples/run-eval.ts",
     "eval:rag": "tsx examples/rag-groundedness.ts",
+    "eval:flaky": "tsx examples/flaky.ts",
+    "flaky:simulate": "tsx experiments/flakiness/simulate.ts --out experiments/flakiness/results/simulation.md",
+    "flaky:record": "tsx experiments/flakiness/run-live.ts",
+    "flaky:analyze": "tsx experiments/flakiness/analyze.ts",
     "gate": "tsx src/cli.ts gate",
     "gate:dataset": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --baseline good",
     "gate:selftest": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/degraded.json --snapshot-dir baselines --baseline good --expect-fail",
@@ -62,7 +66,10 @@
     "qdrant",
     "vitest",
     "sdet",
-    "ci"
+    "ci",
+    "flaky-tests",
+    "non-determinism",
+    "sequential-testing"
   ],
   "engines": {
     "node": ">=20.0.0"

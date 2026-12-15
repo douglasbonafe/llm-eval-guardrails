@@ -52,6 +52,9 @@ jobs:
       # The examples exit non-zero when their expected outcome changes.
       - run: npm run eval
       - run: npm run eval:rag
+      - run: npm run eval:flaky
+      # The simulation is seeded, so its table must regenerate byte for byte.
+      - run: npm run flaky:simulate > /dev/null && git diff --exit-code experiments/flakiness/results/simulation.md
 
   quality-gate:
     name: LLM quality gate

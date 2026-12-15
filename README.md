@@ -83,6 +83,21 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 
 **Traceability.** Every case gets a trace id linking the prompt, the retrieved context, the response and the model, printed next to each result.
 
+## Non-deterministic output
+
+A case run against a sampling model has a pass rate, not a pass/fail. One run per build makes a healthy case flaky and lets a broken one through; "retry on red" ships a case that fails 30% of the time in 97.4% of builds ([simulation](experiments/flakiness/results/simulation.md)). `src/stochastic/` judges the distribution instead:
+
+| Piece | What it does |
+|---|---|
+| `runRepeated` | Calls the model N times with one input; seed strategy `none`, `fixed` or `per-run` (replayable); errors kept per call |
+| `evaluateRepeated` | Grades every run with the case's own assertions; pass rate per assertion, output diversity, and a verdict |
+| `statisticalVerdict` | `pass` only if the whole confidence interval (Wilson or Clopper-Pearson) clears the bar, `fail` if it is all below, otherwise `inconclusive` |
+| `SequentialPassRateTest` / `runSequential` | Wald's SPRT: one run at a time, stops when the evidence is enough (about 12 runs for a clearly broken case, about 30 for a healthy one at the defaults in the simulation) |
+| `runsForZeroFailures`, `runsToDetectDrop`, `runsForMargin` | How many runs to plan for, before running them |
+| `StochasticMockProvider` | Offline sampling stand-in with temperature and seed, for demos and tests; says nothing about real models |
+
+`npm run eval:flaky` shows the same case judged by one run, by 50 runs with an interval, and by SPRT. `seed` is passed through to OpenAI-compatible servers (best effort on hosted APIs). The Anthropic provider sends neither temperature nor seed: current Claude models reject non-default sampling parameters. See [`experiments/flakiness/`](experiments/flakiness/) for recording and analyzing a real model.
+
 ## Commands
 
 | Command | What it does |
@@ -94,6 +109,8 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 | `npm run gate:selftest` | The degraded answers; passes only if the gate blocks exactly the 13 defects |
 | `npm run baseline:update` | Re-saves `baselines/good.json` from the good answers (review the diff before committing) |
 | `npm run eval` | `examples/suite.ts`: five checks written in TypeScript instead of JSONL, against a mock model; exits 1 if one fails |
+| `npm run eval:flaky` | `examples/flaky.ts`: one case against an offline sampling model, judged by single runs, by 50 runs with a confidence interval, and by a sequential test; exits 1 if an expected outcome changes |
+| `npm run flaky:simulate` | Regenerates the seeded CI-policy simulation in `experiments/flakiness/results/simulation.md` |
 | `npm run eval:rag` | `examples/rag-groundedness.ts`: indexes the store's policy pages in the in-memory vector store, retrieves context, and checks that a grounded answer passes and an off-topic one fails |
 | `npm run gate -- <options>` | The CLI's `gate` command, e.g. `npm run gate -- --suite examples/suite.ts` |
 | `npm run record -- <options>` | Records a live model (below) |
@@ -117,7 +134,7 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 
 - `secret-scan`: gitleaks over the full history.
 - `typecheck`: `npm run typecheck` and `npm run build`.
-- `test`: `npm test`, `npm run eval` and `npm run eval:rag` on Node 20, 22 and 24.
+- `test`: `npm test`, `npm run eval`, `npm run eval:rag` and `npm run eval:flaky` on Node 20, 22 and 24, and a check that the seeded simulation table regenerates unchanged.
 - `quality-gate`: the dataset gate against the baseline; uploads `eval-report.json` and writes a markdown summary to the job page.
 - `gate-selftest`: the degraded set with `--expect-fail`.
 
