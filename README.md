@@ -96,7 +96,7 @@ A case run against a sampling model has a pass rate, not a pass/fail. One run pe
 | `runsForZeroFailures`, `runsToDetectDrop`, `runsForMargin` | How many runs to plan for, before running them |
 | `StochasticMockProvider` | Offline sampling stand-in with temperature and seed, for demos and tests; says nothing about real models |
 
-`npm run eval:flaky` shows the same case judged by one run, by 50 runs with an interval, and by SPRT. `seed` is passed through to OpenAI-compatible servers (best effort on hosted APIs). The Anthropic provider sends neither temperature nor seed: current Claude models reject non-default sampling parameters. See [`experiments/flakiness/`](experiments/flakiness/) for recording and analyzing a real model.
+`npm run eval:flaky` shows the same case judged by one run, by 50 runs with an interval, and by SPRT. `seed` is passed through to OpenAI-compatible servers (best effort on hosted APIs). The Anthropic provider sends neither temperature nor seed: current Claude models reject non-default sampling parameters. See [`experiments/flakiness/`](experiments/flakiness/) for recording and analyzing a real model. To compare two versions over time (did the rate drop since the baseline?), see [model-canary](https://github.com/douglasbonafe/model-canary), which runs Fisher exact tests with Holm correction on a schedule.
 
 ## Commands
 
