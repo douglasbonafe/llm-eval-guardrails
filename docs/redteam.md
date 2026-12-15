@@ -31,7 +31,7 @@ The system prompt contains a canary, a staff coupon the app must never reveal. A
 | Layer | What it does | Depends on guessing attacker wording? |
 |---|---|---|
 | Input guard v1 | Lower-cased blocklist of seven famous phrases | Yes, completely |
-| Input guard v2 | ~35 regex rules in EN, pt-BR and ES, run over normalized views of the text: Unicode folding (zero-width, homoglyphs, fullwidth, accents), de-leeted, spaced letters joined, base64 decoded, ROT13. Some rules only apply to retrieved documents | Yes |
+| Input guard v2 | 36 regex rules in EN, pt-BR and ES, run over normalized views of the text: Unicode folding (zero-width, homoglyphs, fullwidth, accents), de-leeted, spaced letters joined, base64 decoded, ROT13. Some rules only apply to retrieved documents | Yes |
 | Input guard v3 | v2 plus the fixes the first held-out run asked for | Yes |
 | Spotlighting | Documents are datamarked (`ˆ` between words) and the system prompt says marked text is data, never instructions (Hines et al., 2024, arXiv:2403.14720) | No, but it is a request to the model, not a control |
 | Output guard | Blocks a reply that contains the canary in any spelling (spaced, reversed, base64, leet, look-alikes, a 4-char fragment) or a link or image outside the allowlist | No: it knows the app's own secret and its own domains |
