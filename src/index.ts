@@ -89,3 +89,6 @@ export {
   type GateResult,
   type GateViolation,
 } from "./guardrail/quality-gate";
+
+// Cost as a testable requirement
+export * from "./cost/index";

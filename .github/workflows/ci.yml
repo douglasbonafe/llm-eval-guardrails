@@ -52,6 +52,8 @@ jobs:
       # The examples exit non-zero when their expected outcome changes.
       - run: npm run eval
       - run: npm run eval:rag
+      # Cost budget self-test: exits non-zero if the budget stops blocking a cost regression.
+      - run: npm run cost
 
   quality-gate:
     name: LLM quality gate
