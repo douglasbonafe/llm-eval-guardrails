@@ -1,7 +1,7 @@
 {
   "name": "llm-eval-guardrails",
   "version": "1.1.0",
-  "description": "Evaluation harness and CI quality gate for an LLM customer-support assistant: JSONL cases, deterministic and LLM-as-judge scoring, regression baselines, and a gate that is itself tested against injected defects",
+  "description": "Evaluation harness, CI quality gate and production quality monitor for an LLM customer-support assistant: JSONL cases, deterministic and LLM-as-judge scoring, regression baselines, a gate tested against injected defects, and online evaluation with drift alerts",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
@@ -19,7 +19,9 @@
     "gate:dataset": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --baseline good",
     "gate:selftest": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/degraded.json --snapshot-dir baselines --baseline good --expect-fail",
     "baseline:update": "tsx src/cli.ts snapshot --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --name good",
-    "record": "tsx src/cli.ts record"
+    "record": "tsx src/cli.ts record",
+    "monitor:replay": "tsx examples/monitor-replay.ts",
+    "bench:monitor": "tsx examples/monitor-benchmark.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
@@ -62,7 +64,12 @@
     "qdrant",
     "vitest",
     "sdet",
-    "ci"
+    "ci",
+    "observability",
+    "opentelemetry",
+    "online-evaluation",
+    "cusum",
+    "drift-detection"
   ],
   "engines": {
     "node": ">=20.0.0"

@@ -89,3 +89,33 @@ export {
   type GateResult,
   type GateViolation,
 } from "./guardrail/quality-gate";
+
+// Online monitoring (production traces, sampling, quality-drop alerts)
+export {
+  toOtelAttributes,
+  evaluationEvent,
+  redact,
+  type LlmSpan,
+  type EvaluationResult,
+  type EvaluationEvent,
+  type AttributeValue,
+} from "./monitor/span";
+export { Sampler, hashToUnit, type SamplerOptions, type SamplingDecision, type SampleReason } from "./monitor/sampler";
+export {
+  BernoulliCusum,
+  WindowRateDetector,
+  mulberry32,
+  runLength,
+  estimateArl0,
+  calibrateCusumThreshold,
+  calibrateWindowThreshold,
+  type Detector,
+  type DetectorState,
+} from "./monitor/detector";
+export {
+  OnlineMonitor,
+  type OnlineMonitorOptions,
+  type QualityAlert,
+  type Scorer,
+  type ObserveResult,
+} from "./monitor/online-monitor";
