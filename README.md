@@ -83,6 +83,35 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 
 **Traceability.** Every case gets a trace id linking the prompt, the retrieved context, the response and the model, printed next to each result.
 
+## Cost as a testable requirement
+
+Quality is one requirement. What each answer costs is another, and it regresses the same way: a longer prompt, an extra "let the model double-check" call, a retry loop, a model upgrade. `src/cost/` turns cost into a check that fails the build.
+
+- `CostMeter` wraps any `LLMProvider` and records every call under its task (the `caseId`). Retries, self-checks and agent steps add up under the same task, because a task (one support ticket answered) is what the business pays for. It uses the usage the API reports; when there is none (replayed runs) it counts tokens offline with `o200k_base` and marks the task as estimated.
+- `pricing/anthropic.json` is a dated price list with its source URL. An unknown model throws instead of costing $0, and a price tier for long prompts is supported.
+- `evaluateCostBudget` checks a run against a budget: max cost per task (with per-task overrides), mean, p95, total, model calls per task, and the increase over a baseline run. It returns every violation.
+
+```ts
+const meter = new CostMeter({ inner: llm, prices: loadPriceTable("pricing/anthropic.json"), model: "claude-sonnet-5-5" });
+// ... run your cases through `meter` instead of `llm` ...
+const gate = evaluateCostBudget(meter.report(), { maxIncreaseVsBaseline: 0.25, maxCallsPerTask: 2, maxCostPerTask: 0.002 }, baseline);
+if (!gate.passed) process.exit(1);
+```
+
+`npm run cost` measures six versions of the assistant on the 28 tickets and checks each against one budget (+25% mean cost over the baseline, at most 2 model calls per ticket, at most 2x the most expensive baseline ticket):
+
+```
+run                model              in tok  out tok  mean/ticket   p95/ticket    vs base  max calls  gate
+baseline           claude-sonnet-5-5  2240    515      USD 0.000344  USD 0.000610  1.00x    1          PASS
+few-shot           claude-sonnet-5-5  47040   515      USD 0.003544  USD 0.003810  10.30x   1          BLOCK
+self-check         claude-sonnet-5-5  5918    543      USD 0.000617  USD 0.000976  1.79x    2          BLOCK
+retry-on-bad-json  claude-sonnet-5-5  2837    640      USD 0.000431  USD 0.001480  1.25x    4          BLOCK
+swap-to-haiku      claude-haiku-5-5   2240    515      USD 0.000017  USD 0.000030  0.05x    1          PASS
+swap-to-opus       claude-opus-5-5    2240    515      USD 0.000688  USD 0.001220  2.00x    1          BLOCK
+```
+
+The script exits 1 if any outcome changes, so CI goes red if the budget stops catching one of these. What the numbers are: token counts of the real prompt text and of the hand-written answers in `datasets/responses/`, counted with `o200k_base`, priced with Anthropic list prices retrieved 2026-12-15. Claude uses its own tokenizer (Anthropic says Claude 4.7 and later produce about 30% more tokens than earlier models for the same text), so read the absolute dollars as an estimate and the ratios between runs as the signal. A live run through `CostMeter` uses the provider's reported usage instead. A cheaper model passing the cost gate says nothing about its answers: it still has to pass the quality gate.
+
 ## Commands
 
 | Command | What it does |
@@ -97,6 +126,7 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 | `npm run eval:rag` | `examples/rag-groundedness.ts`: indexes the store's policy pages in the in-memory vector store, retrieves context, and checks that a grounded answer passes and an off-topic one fails |
 | `npm run gate -- <options>` | The CLI's `gate` command, e.g. `npm run gate -- --suite examples/suite.ts` |
 | `npm run record -- <options>` | Records a live model (below) |
+| `npm run cost` | `examples/cost-budget.ts`: six versions of the assistant through the cost budget; exits 1 if an outcome changes |
 | `npm run build` | Compiles to `dist/`, which provides the `llm-guardrail` bin |
 
 ## Recording a real model
@@ -117,7 +147,7 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 
 - `secret-scan`: gitleaks over the full history.
 - `typecheck`: `npm run typecheck` and `npm run build`.
-- `test`: `npm test`, `npm run eval` and `npm run eval:rag` on Node 20, 22 and 24.
+- `test`: `npm test`, `npm run eval`, `npm run eval:rag` and `npm run cost` on Node 20, 22 and 24.
 - `quality-gate`: the dataset gate against the baseline; uploads `eval-report.json` and writes a markdown summary to the job page.
 - `gate-selftest`: the degraded set with `--expect-fail`.
 
@@ -126,6 +156,7 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 - **Local embeddings are lexical.** They measure word overlap, not meaning. The tests pin this: `rag-expedited-shipping` answers with the Standard shipping time, and `grounded` alone passes it because the sentence overlaps the retrieved context. The case is caught by its `contains` / `not-contains` pair. Pair `grounded` with a check on the key fact while the offline embeddings are in use.
 - **Groundedness is similarity, not entailment.** It checks that each claim has supporting context, not that it follows from it.
 - **The response sets are hand-written**, and judge grades are uncalibrated. 28 cases is a smoke set for one assistant, not a benchmark.
+- **Cost numbers are estimates until you run live.** Offline token counts use `o200k_base`, not each provider's tokenizer, and tool definitions, images and per-message overhead are not counted. Prompt caching is priced only when the provider reports cache reads.
 - **pgvector, Qdrant and the live providers are not exercised in CI**: they need a running service or a key. Their adapters are covered only by the factory checks for missing configuration.
 
 ## License

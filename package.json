@@ -19,13 +19,15 @@
     "gate:dataset": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --baseline good",
     "gate:selftest": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/degraded.json --snapshot-dir baselines --baseline good --expect-fail",
     "baseline:update": "tsx src/cli.ts snapshot --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --name good",
-    "record": "tsx src/cli.ts record"
+    "record": "tsx src/cli.ts record",
+    "cost": "tsx examples/cost-budget.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "chalk": "^4.1.2",
     "commander": "^12.1.0",
     "dotenv": "^16.4.5",
+    "js-tiktoken": "^1.0.21",
     "openai": "^7.66.0",
     "zod": "^4.6.7"
   },
