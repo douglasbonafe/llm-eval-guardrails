@@ -89,3 +89,6 @@ export {
   type GateResult,
   type GateViolation,
 } from "./guardrail/quality-gate";
+
+// Tool-calling agents: mock tools with fault injection, a guarded agent loop, trajectory assertions
+export * from "./agent/index";

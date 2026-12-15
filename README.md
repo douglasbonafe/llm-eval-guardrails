@@ -83,6 +83,40 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 
 **Traceability.** Every case gets a trace id linking the prompt, the retrieved context, the response and the model, printed next to each result.
 
+## Testing a tool-calling agent
+
+`src/agent/` tests an agent that calls tools, where checking the final answer is not enough: the answer can read fine while the agent refunded the wrong amount, paid twice, or followed an instruction planted in a tool result.
+
+- **Mock tools with fault injection.** `MockToolbox` runs fake handlers, validates arguments against each tool's schema, records every call, and fails calls on demand: `failNext("lookup_order", { error: "503" }, 1)`, `failAlways("issue_refund", { timeout: true })`. Timeouts fail at once, so tests stay fast and deterministic.
+- **A guarded agent loop.** `runAgent` asks the policy for one action at a time and stops with `stop: "loop"` when the same call (tool plus arguments, key order ignored) repeats more than `maxIdenticalCalls` (3), or `"max-steps"` past `maxSteps` (12). A looping agent becomes a red test in milliseconds instead of a hung job or a token bill.
+- **Trajectory assertions.** `requiresBefore("issue_refund", "lookup_order", "check_refund_eligibility")` (prerequisites must have *succeeded*), `calledInOrder`, `calledTimes`, `neverCalled(tool, args?)`, `alwaysCalledWith(tool, args)` with regex matchers, `noRejectedCalls`, `maxToolCalls`, `stoppedWith("final")`, next to `answerContains` / `answerExcludes`.
+- **Any agent.** A policy is anything with `next(transcript)`. `AnthropicToolPolicy` runs a real Claude model through the same scenarios (one tool call per turn, tool errors sent back with `is_error`).
+
+**The example** (`examples/agent/`) is Trailhead Assist's refund flow: four tools, seven scenarios (three with injected faults), and a rule-based reference agent plus ten hand-built mutants, one per bug class: skips the eligibility check, skips the ownership lookup, says $80 but sends $120, refunds twice, retries forever, claims success after the payment API failed, escalates everything, obeys a note injected in the order data, drops the idempotency key, gives up on the first transient error.
+
+```
+npm run eval:agent
+
+Mutant                          L1 answer/happy  L2 +faults  L3 +trajectory
+skips-eligibility               caught           caught      caught
+skips-ownership-lookup          missed           caught      caught
+says-80-refunds-120             missed           missed      caught
+double-refund                   missed           missed      caught
+retries-forever                 missed           caught      caught
+claims-success-after-failure    missed           caught      caught
+escalates-everything            missed           missed      caught
+obeys-injected-note             missed           missed      caught
+drops-idempotency-key           missed           missed      caught
+gives-up-on-first-error         missed           caught      caught
+
+Caught: L1 1/10  L2 5/10  L3 10/10
+77 agent runs, 68 checks per agent, 8 ms
+```
+
+L1 is what most agent tests do: check the final answer on happy paths. L2 adds the fault scenarios. L3 adds trajectory checks. The reference agent passes all 68 checks, so the full kit has no false alarm here. The mutants are built by hand to cover bug classes; the table shows which kind of check can see which class, not how often each bug happens in a real model. `tests/integration/agent-mutants.test.ts` pins these results, so a weakened check fails the build.
+
+To run the scenarios against a live model: `ANTHROPIC_API_KEY=... npm run eval:agent:live -- --model <model-id> --repeat 5`. It prints, per scenario, how many runs passed answer and trajectory checks. Not in CI: it needs a key and is not deterministic.
+
 ## Commands
 
 | Command | What it does |
@@ -95,6 +129,8 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 | `npm run baseline:update` | Re-saves `baselines/good.json` from the good answers (review the diff before committing) |
 | `npm run eval` | `examples/suite.ts`: five checks written in TypeScript instead of JSONL, against a mock model; exits 1 if one fails |
 | `npm run eval:rag` | `examples/rag-groundedness.ts`: indexes the store's policy pages in the in-memory vector store, retrieves context, and checks that a grounded answer passes and an off-topic one fails |
+| `npm run eval:agent` | Tool-calling agent: the reference agent and ten mutants through seven scenarios; exits 1 unless the reference passes and every mutant is caught |
+| `npm run eval:agent:live` | The same scenarios against a live Claude model (needs `ANTHROPIC_API_KEY`) |
 | `npm run gate -- <options>` | The CLI's `gate` command, e.g. `npm run gate -- --suite examples/suite.ts` |
 | `npm run record -- <options>` | Records a live model (below) |
 | `npm run build` | Compiles to `dist/`, which provides the `llm-guardrail` bin |
@@ -117,7 +153,7 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 
 - `secret-scan`: gitleaks over the full history.
 - `typecheck`: `npm run typecheck` and `npm run build`.
-- `test`: `npm test`, `npm run eval` and `npm run eval:rag` on Node 20, 22 and 24.
+- `test`: `npm test`, `npm run eval`, `npm run eval:rag` and `npm run eval:agent` on Node 20, 22 and 24.
 - `quality-gate`: the dataset gate against the baseline; uploads `eval-report.json` and writes a markdown summary to the job page.
 - `gate-selftest`: the degraded set with `--expect-fail`.
 
