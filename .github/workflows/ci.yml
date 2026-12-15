@@ -52,6 +52,8 @@ jobs:
       # The examples exit non-zero when their expected outcome changes.
       - run: npm run eval
       - run: npm run eval:rag
+      # Tool-calling agent: the reference must pass and all ten mutants must be caught.
+      - run: npm run eval:agent
 
   quality-gate:
     name: LLM quality gate
