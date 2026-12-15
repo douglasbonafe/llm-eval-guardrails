@@ -52,6 +52,7 @@ jobs:
       # The examples exit non-zero when their expected outcome changes.
       - run: npm run eval
       - run: npm run eval:rag
+      - run: npm run eval:judge
 
   quality-gate:
     name: LLM quality gate

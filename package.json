@@ -15,6 +15,8 @@
     "demo": "npm run gate:dataset && npm run gate:selftest",
     "eval": "tsx examples/run-eval.ts",
     "eval:rag": "tsx examples/rag-groundedness.ts",
+    "eval:judge": "tsx examples/judge-calibration.ts",
+    "calibrate": "tsx src/cli.ts calibrate",
     "gate": "tsx src/cli.ts gate",
     "gate:dataset": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/good.json --snapshot-dir baselines --baseline good",
     "gate:selftest": "tsx src/cli.ts gate --dataset datasets --responses datasets/responses/degraded.json --snapshot-dir baselines --baseline good --expect-fail",

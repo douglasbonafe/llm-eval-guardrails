@@ -16,6 +16,8 @@ import { renderConsoleReport, renderMarkdownSummary, toJsonReport } from "./eval
 import { detectRegressions } from "./snapshot/regression";
 import { SnapshotStore, snapshotFromRun } from "./snapshot/snapshot-store";
 import type { EmbeddingProvider, EvalCase, Judge, LLMProvider } from "./types";
+import { calibrateJudge, loadLabeledVerdicts, type Aggregation, type Objective } from "./calibration/calibrate";
+import { renderCalibrationMarkdown } from "./calibration/report";
 
 interface SuiteModule {
   cases: EvalCase[];
@@ -231,6 +233,51 @@ program
       ...(Object.keys(judge.verdicts).length ? { judge: judge.verdicts } : {}),
     });
     console.log(chalk.green(`\nRecorded ${Object.keys(recorder.outputs).length} outputs to ${opts.out}`));
+  });
+
+program
+  .command("calibrate")
+  .description("Measure a judge against human labels (kappa, bias, a calibrated threshold); exit 1 below --min-kappa")
+  .requiredOption("-l, --labels <file>", "JSONL of {id, group?, human, judge, length?} (see src/calibration/calibrate.ts)")
+  .requiredOption("--human-pass-at <n>", "human score at or above which an output is acceptable")
+  .option("--scale <list>", "judge scale, comma-separated", "1,2,3,4,5")
+  .option("--samples <k>", "average the first k judge samples per item (default: first sample only)")
+  .option("--max-false-pass <rate>", "pick the threshold that keeps false passes at or under this rate (default: max kappa)")
+  .option("--min-kappa <n>", "fail (exit 1) if the holdout kappa at the chosen threshold is below this")
+  .option("--seed <n>", "seed for the split and the bootstrap", "7")
+  .option("--report <path>", "write the full JSON report to this file")
+  .option("--summary <path>", "append a markdown summary (e.g. $GITHUB_STEP_SUMMARY)")
+  .action((opts) => {
+    const num = (v: string, flag: string): number => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) throw new Error(`${flag} must be a number, got "${v}"`);
+      return n;
+    };
+    const scale = String(opts.scale).split(",").map((v) => num(v.trim(), "--scale"));
+    const aggregation: Aggregation = opts.samples ? { kind: "mean", samples: num(opts.samples, "--samples") } : { kind: "first" };
+    const objective: Objective =
+      opts.maxFalsePass !== undefined ? { kind: "max-false-pass", limit: num(opts.maxFalsePass, "--max-false-pass") } : { kind: "max-kappa" };
+    const items = loadLabeledVerdicts(opts.labels);
+    const report = calibrateJudge(items, {
+      humanPassAt: num(opts.humanPassAt, "--human-pass-at"),
+      scale,
+      aggregation,
+      objective,
+      seed: num(opts.seed, "--seed"),
+    });
+    const md = renderCalibrationMarkdown(report, `Judge calibration: ${opts.labels}`);
+    console.log(md);
+    if (opts.report) writeFileSync(opts.report, JSON.stringify(report, null, 2) + "\n", "utf8");
+    if (opts.summary) appendFileSync(opts.summary, md, "utf8");
+    if (opts.minKappa !== undefined) {
+      const min = num(opts.minKappa, "--min-kappa");
+      const k = report.threshold.holdout?.kappa ?? NaN;
+      if (Number.isNaN(k) || k < min) {
+        console.error(chalk.red.bold(`Judge NOT trusted: holdout kappa ${Number.isNaN(k) ? "n/a" : k.toFixed(2)} < ${min}`));
+        process.exit(1);
+      }
+      console.log(chalk.green.bold(`Judge trusted: holdout kappa ${k.toFixed(2)} >= ${min}`));
+    }
   });
 
 function printRegression(regression: ReturnType<typeof detectRegressions>): void {

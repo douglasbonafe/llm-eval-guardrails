@@ -89,3 +89,37 @@ export {
   type GateResult,
   type GateViolation,
 } from "./guardrail/quality-gate";
+
+// Judge calibration (agreement with human labels)
+export {
+  calibrateJudge,
+  loadLabeledVerdicts,
+  aggregateJudge,
+  binaryMetrics,
+  sweepThresholds,
+  chooseThreshold,
+  splitByGroup,
+  LabeledVerdict,
+  type LabeledVerdictT,
+  type Aggregation,
+  type Objective,
+  type BinaryMetrics,
+  type ThresholdRow,
+  type CalibrationOptions,
+  type CalibrationReport,
+} from "./calibration/calibrate";
+export {
+  cohenKappa,
+  kappaFromMatrix,
+  confusionMatrix,
+  exactAgreement,
+  spearman,
+  pearson,
+  averageRanks,
+  bootstrapInterval,
+  seededRandom,
+  describeKappa,
+  type KappaWeights,
+  type Interval,
+} from "./calibration/stats";
+export { renderCalibrationMarkdown } from "./calibration/report";

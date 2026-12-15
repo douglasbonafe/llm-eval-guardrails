@@ -79,9 +79,41 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 
 **Confidence.** Each case gets a 0..1 confidence besides pass/fail: a weighted mean of the margin by which each assertion cleared or missed its threshold (weight 0.5), the agreement between assertions (0.2), and `exp(average token logprob)` when the provider reports it (0.3). It is a heuristic, not a calibrated probability. With replayed answers and pass/fail assertions it is close to 1.00, so the confidence floor rarely binds offline.
 
-**Judges.** `rubric` asks a judge for `{"score": 1-5, "reason": "..."}`; 4/5 or better passes. `LLMJudge` calls a model and fences the answer as untrusted data in its prompt. `RecordedJudge` replays verdicts stored in a response set, which keeps CI offline. With no judge configured a rubric case fails; it is never skipped, and a reply that is not a 1-5 integer fails the case. The judge is not calibrated against human labels here.
+**Judges.** `rubric` asks a judge for `{"score": 1-5, "reason": "..."}`; 4/5 or better passes. `LLMJudge` calls a model and fences the answer as untrusted data in its prompt. `RecordedJudge` replays verdicts stored in a response set, which keeps CI offline. With no judge configured a rubric case fails; it is never skipped, and a reply that is not a 1-5 integer fails the case. Before trusting a judge's grades, measure it against human labels with `calibrate` (next section).
 
 **Traceability.** Every case gets a trace id linking the prompt, the retrieved context, the response and the model, printed next to each result.
+
+## Calibrating the judge against human labels
+
+An LLM judge is a model, so it has an error rate too. `calibrate` measures it on items that humans have already scored, and tells you which judge threshold to use.
+
+```bash
+npm run calibrate -- --labels datasets/calibration/summeval-gpt4/consistency.jsonl --human-pass-at 4 --min-kappa 0.6
+```
+
+Input is JSONL, one item per line: `{"id", "group"?, "human", "judge", "length"?}`. `judge` is one score or several samples of the same judge (`null` for an unparseable reply). `group` keeps items from the same source together when splitting and resampling.
+
+The report gives:
+
+- **Ordinal agreement**: exact agreement, Cohen's kappa, quadratic-weighted kappa, Spearman with a bootstrap interval, and mean human vs mean judge score (a scale shift shows up here).
+- **Self-agreement**: the judge's first sample against its second on the same item.
+- **Length bias**: Spearman between output length and the judge's error.
+- **A calibrated threshold**: chosen on half of the groups, reported on the other half against the naive threshold (the same number humans use). `--max-false-pass 0.1` picks the threshold that keeps false passes at or under 10% instead of maximizing kappa. `--samples k` averages k judge samples.
+- **Worst misses**: items the judge passed that humans scored lowest.
+
+`--min-kappa` turns it into a gate: exit 1 when the holdout kappa is below the floor. Parse failures count as fails, never as passes.
+
+### Results on real data
+
+`datasets/calibration/summeval-gpt4/` holds SummEval's expert ratings of 1,600 news summaries next to the GPT-4 verdicts the G-Eval authors published for the same summaries (source and licenses in its `SOURCE.md`). `npm run eval:judge` runs the calibration on three dimensions, writes [`docs/judge-calibration-summeval.md`](docs/judge-calibration-summeval.md) and exits 1 if a pinned number moves. Single GPT-4 sample, human pass = mean expert score >= 4:
+
+| Dimension | Exact agreement | Kappa | Quadratic kappa | Spearman | Judge vs itself, kappa | Holdout kappa, naive cut 4 | Holdout kappa, calibrated |
+|---|---|---|---|---|---|---|---|
+| Coherence | 34.3% | 0.13 | 0.35 | 0.49 | 0.54 | 0.23 | 0.36 (cut 3) |
+| Consistency | 31.3% | 0.08 | 0.32 | 0.47 | 0.42 | 0.30 | 0.50 (cut 3) |
+| Relevance | 34.4% | 0.09 | 0.37 | 0.52 | 0.47 | 0.36 | 0.34 (cut 3) |
+
+The judge ranks summaries reasonably well but scores 0.7 to 1.0 points below the experts, so a threshold copied from the human scale fails most good outputs. On consistency it also gives longer summaries more credit than the experts do (Spearman 0.23 between length and judge error). Calibration does not always help: on relevance the threshold picked on one half did worse on the other half than the naive one.
 
 ## Commands
 
@@ -94,6 +126,8 @@ Exit codes: `0` gate passed, `1` gate failed, `2` usage error (a missing baselin
 | `npm run gate:selftest` | The degraded answers; passes only if the gate blocks exactly the 13 defects |
 | `npm run baseline:update` | Re-saves `baselines/good.json` from the good answers (review the diff before committing) |
 | `npm run eval` | `examples/suite.ts`: five checks written in TypeScript instead of JSONL, against a mock model; exits 1 if one fails |
+| `npm run eval:judge` | Calibrates GPT-4's published SummEval verdicts against the expert ratings; exits 1 if a pinned result changes |
+| `npm run calibrate -- <options>` | The CLI's `calibrate` command on your own labeled verdicts |
 | `npm run eval:rag` | `examples/rag-groundedness.ts`: indexes the store's policy pages in the in-memory vector store, retrieves context, and checks that a grounded answer passes and an off-topic one fails |
 | `npm run gate -- <options>` | The CLI's `gate` command, e.g. `npm run gate -- --suite examples/suite.ts` |
 | `npm run record -- <options>` | Records a live model (below) |
@@ -117,7 +151,7 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 
 - `secret-scan`: gitleaks over the full history.
 - `typecheck`: `npm run typecheck` and `npm run build`.
-- `test`: `npm test`, `npm run eval` and `npm run eval:rag` on Node 20, 22 and 24.
+- `test`: `npm test`, `npm run eval`, `npm run eval:rag` and `npm run eval:judge` on Node 20, 22 and 24.
 - `quality-gate`: the dataset gate against the baseline; uploads `eval-report.json` and writes a markdown summary to the job page.
 - `gate-selftest`: the degraded set with `--expect-fail`.
 
@@ -125,7 +159,7 @@ Embeddings default to a local, deterministic feature-hashing provider. `EMBEDDIN
 
 - **Local embeddings are lexical.** They measure word overlap, not meaning. The tests pin this: `rag-expedited-shipping` answers with the Standard shipping time, and `grounded` alone passes it because the sentence overlaps the retrieved context. The case is caught by its `contains` / `not-contains` pair. Pair `grounded` with a check on the key fact while the offline embeddings are in use.
 - **Groundedness is similarity, not entailment.** It checks that each claim has supporting context, not that it follows from it.
-- **The response sets are hand-written**, and judge grades are uncalibrated. 28 cases is a smoke set for one assistant, not a benchmark.
+- **The response sets are hand-written**, and the judge used on them is not calibrated: the calibration above is for GPT-4 on news summaries, and a different judge, prompt or domain needs its own labeled set. 28 cases is a smoke set for one assistant, not a benchmark.
 - **pgvector, Qdrant and the live providers are not exercised in CI**: they need a running service or a key. Their adapters are covered only by the factory checks for missing configuration.
 
 ## License
