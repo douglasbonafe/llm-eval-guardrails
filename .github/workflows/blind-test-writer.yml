@@ -1,0 +1,30 @@
+name: Blind test writer
+
+# Same demo policy as ci.yml: manual and every ~15 days, not on every push.
+on:
+  schedule:
+    - cron: "41 6 1,16 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: patterns/blind-test-writer
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: patterns/blind-test-writer/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      # Blind packs must not contain implementation code.
+      - run: npm run pack:blind
+      # Lock unchanged; calibration and accepted suites pass on correct code and catch every seeded bug.
+      - run: npm test

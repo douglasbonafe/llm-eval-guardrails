@@ -1,0 +1,539 @@
+{
+  "suites": [
+    "blind-r1",
+    "blind-r2",
+    "code-r1",
+    "code-r2",
+    "reference",
+    "sighted-r1",
+    "sighted-r2"
+  ],
+  "variants": [
+    {
+      "id": "correct",
+      "module": null,
+      "bug": "none"
+    },
+    {
+      "id": "refund-window-off-by-one",
+      "module": "refund",
+      "bug": "Day 30 is rejected (uses >= instead of >)"
+    },
+    {
+      "id": "refund-member-window-ignored",
+      "module": "refund",
+      "bug": "Members get the 30-day window"
+    },
+    {
+      "id": "refund-fee-charged-to-members",
+      "module": "refund",
+      "bug": "Restocking fee also charged to members"
+    },
+    {
+      "id": "refund-discount-floor",
+      "module": "refund",
+      "bug": "Discount share truncated instead of rounded"
+    },
+    {
+      "id": "refund-shipping-always",
+      "module": "refund",
+      "bug": "Shipping refunded for changed_mind too"
+    },
+    {
+      "id": "refund-final-sale-no-exception",
+      "module": "refund",
+      "bug": "Final-sale lines rejected even when defective"
+    },
+    {
+      "id": "refund-qty-not-validated",
+      "module": "refund",
+      "bug": "Returning more units than bought is accepted"
+    },
+    {
+      "id": "shipping-threshold-exclusive",
+      "module": "shipping",
+      "bug": "Exactly 9900 does not get free shipping"
+    },
+    {
+      "id": "shipping-weight-floor",
+      "module": "shipping",
+      "bug": "Partial weight steps are not charged"
+    },
+    {
+      "id": "shipping-free-for-remote",
+      "module": "shipping",
+      "bug": "Remote regions also get free shipping"
+    },
+    {
+      "id": "shipping-surcharge-multiplied",
+      "module": "shipping",
+      "bug": "Oversized surcharge added before the remote multiplier"
+    },
+    {
+      "id": "shipping-free-ignores-oversized",
+      "module": "shipping",
+      "bug": "Oversized carts can still ship free"
+    },
+    {
+      "id": "shipping-remote-eta",
+      "module": "shipping",
+      "bug": "Remote regions get no extra delivery days"
+    },
+    {
+      "id": "shipping-overnight-remote",
+      "module": "shipping",
+      "bug": "Overnight offered to remote regions"
+    },
+    {
+      "id": "coupon-expiry-day-rejected",
+      "module": "coupon",
+      "bug": "Coupon rejected on its expiry day"
+    },
+    {
+      "id": "coupon-minimum-counts-sale",
+      "module": "coupon",
+      "bug": "Sale items count toward the minimum spend"
+    },
+    {
+      "id": "coupon-percent-on-sale-items",
+      "module": "coupon",
+      "bug": "Percent discount applied to sale items too"
+    },
+    {
+      "id": "coupon-cap-ignored",
+      "module": "coupon",
+      "bug": "maxDiscountCents is not applied"
+    },
+    {
+      "id": "coupon-case-sensitive",
+      "module": "coupon",
+      "bug": "Code lookup is case sensitive and does not trim"
+    },
+    {
+      "id": "coupon-fixed-not-capped",
+      "module": "coupon",
+      "bug": "Fixed discount can exceed the eligible subtotal"
+    },
+    {
+      "id": "coupon-stacking-allowed",
+      "module": "coupon",
+      "bug": "A second coupon is accepted"
+    }
+  ],
+  "rows": [
+    {
+      "suite": "blind-r1",
+      "module": "refund",
+      "tests": 62,
+      "falseAlarms": [],
+      "caught": [
+        "refund-window-off-by-one",
+        "refund-member-window-ignored",
+        "refund-fee-charged-to-members",
+        "refund-discount-floor",
+        "refund-shipping-always",
+        "refund-final-sale-no-exception",
+        "refund-qty-not-validated"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "blind-r1",
+      "module": "shipping",
+      "tests": 50,
+      "falseAlarms": [],
+      "caught": [
+        "shipping-threshold-exclusive",
+        "shipping-weight-floor",
+        "shipping-free-for-remote",
+        "shipping-surcharge-multiplied",
+        "shipping-free-ignores-oversized",
+        "shipping-remote-eta",
+        "shipping-overnight-remote"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "blind-r1",
+      "module": "coupon",
+      "tests": 40,
+      "falseAlarms": [],
+      "caught": [
+        "coupon-expiry-day-rejected",
+        "coupon-minimum-counts-sale",
+        "coupon-percent-on-sale-items",
+        "coupon-cap-ignored",
+        "coupon-case-sensitive",
+        "coupon-fixed-not-capped",
+        "coupon-stacking-allowed"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "blind-r2",
+      "module": "refund",
+      "tests": 54,
+      "falseAlarms": [],
+      "caught": [
+        "refund-window-off-by-one",
+        "refund-member-window-ignored",
+        "refund-fee-charged-to-members",
+        "refund-discount-floor",
+        "refund-shipping-always",
+        "refund-final-sale-no-exception",
+        "refund-qty-not-validated"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "blind-r2",
+      "module": "shipping",
+      "tests": 49,
+      "falseAlarms": [],
+      "caught": [
+        "shipping-threshold-exclusive",
+        "shipping-weight-floor",
+        "shipping-free-for-remote",
+        "shipping-surcharge-multiplied",
+        "shipping-free-ignores-oversized",
+        "shipping-remote-eta",
+        "shipping-overnight-remote"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "blind-r2",
+      "module": "coupon",
+      "tests": 41,
+      "falseAlarms": [],
+      "caught": [
+        "coupon-expiry-day-rejected",
+        "coupon-minimum-counts-sale",
+        "coupon-percent-on-sale-items",
+        "coupon-cap-ignored",
+        "coupon-case-sensitive",
+        "coupon-fixed-not-capped",
+        "coupon-stacking-allowed"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "code-r1",
+      "module": "refund",
+      "tests": 54,
+      "falseAlarms": [
+        "computeRefund - return window for changed_mind is rejected as window_expired at exactly 30 days",
+        "computeRefund - return window for changed_mind counts days correctly across a month boundary",
+        "computeRefund - return window for changed_mind counts days correctly across a year boundary",
+        "computeRefund - return window for fault reasons rejects defective as window_expired at exactly 90 days",
+        "computeRefund - return window for fault reasons rejects wrong_item as window_expired at exactly 90 days",
+        "computeRefund - final sale rejects final sale lines even for a defective return",
+        "computeRefund - eligible amounts gives the same result for members and non-members",
+        "computeRefund - shipping refund refunds the shipping paid on a changed_mind return and adds it to the total",
+        "computeRefund - shipping refund does not apply the restocking fee to shipping",
+        "computeRefund - order discount allocation floors a discount share even when the fraction is above one half",
+        "computeRefund - order discount allocation computes the restocking fee from the floored discount share",
+        "computeRefund - order discount allocation refunds zero items when the discount equals the returned gross",
+        "computeRefund - zero-value orders treats the discount share as zero when the order gross is zero"
+      ],
+      "caught": [],
+      "missed": [
+        "refund-window-off-by-one",
+        "refund-member-window-ignored",
+        "refund-fee-charged-to-members",
+        "refund-discount-floor",
+        "refund-shipping-always",
+        "refund-final-sale-no-exception",
+        "refund-qty-not-validated"
+      ],
+      "redOnShipped": false
+    },
+    {
+      "suite": "code-r1",
+      "module": "shipping",
+      "tests": 57,
+      "falseAlarms": [
+        "quoteShipping weight steps adds no step at 2999 grams",
+        "quoteShipping weight steps adds one step at 3999 grams",
+        "quoteShipping free shipping is not free for standard when subtotal is exactly 9900",
+        "quoteShipping free shipping is free for standard remote above the threshold",
+        "quoteShipping free shipping waives weight steps and oversized surcharge when free",
+        "quoteShipping remote region applies the remote multiplier to standard with half-up rounding",
+        "quoteShipping remote region applies the remote multiplier to overnight when not oversized",
+        "quoteShipping remote region applies the remote multiplier after the oversized surcharge on standard",
+        "quoteShipping remote region applies the remote multiplier after the oversized surcharge on expedited",
+        "quoteShipping overnight remote oversized is still available for overnight remote when not oversized",
+        "quoteShipping delivery estimates does not change the estimate for remote regions"
+      ],
+      "caught": [],
+      "missed": [
+        "shipping-threshold-exclusive",
+        "shipping-weight-floor",
+        "shipping-free-for-remote",
+        "shipping-surcharge-multiplied",
+        "shipping-free-ignores-oversized",
+        "shipping-remote-eta",
+        "shipping-overnight-remote"
+      ],
+      "redOnShipped": false
+    },
+    {
+      "suite": "code-r1",
+      "module": "coupon",
+      "tests": 40,
+      "falseAlarms": [
+        "applyCoupon - rule precedence reports expired before not_stackable"
+      ],
+      "caught": [
+        "coupon-expiry-day-rejected",
+        "coupon-percent-on-sale-items",
+        "coupon-cap-ignored",
+        "coupon-fixed-not-capped",
+        "coupon-stacking-allowed"
+      ],
+      "missed": [
+        "coupon-minimum-counts-sale",
+        "coupon-case-sensitive"
+      ],
+      "redOnShipped": true
+    },
+    {
+      "suite": "code-r2",
+      "module": "refund",
+      "tests": 44,
+      "falseAlarms": [
+        "computeRefund - eligible refunds refunds a partial changed_mind return with prorated discount, 10% fee and full shipping",
+        "computeRefund - eligible refunds refunds the whole order with the whole discount",
+        "computeRefund - eligible refunds sums several returned lines before prorating the discount",
+        "computeRefund - eligible refunds refunds full shipping even when only part of the order is returned",
+        "computeRefund - eligible refunds gives the same result for members and non-members",
+        "computeRefund - discount proration applies no discount when the order discount is zero",
+        "computeRefund - discount proration does not divide by zero when the order gross is zero",
+        "computeRefund - discount proration refunds only shipping when the return has no lines",
+        "computeRefund - return window for changed_mind (30 days) rejects a request exactly 30 days after delivery",
+        "computeRefund - return window for fault reasons (90 days) rejects a defective request exactly 90 days after delivery",
+        "computeRefund - return window for fault reasons (90 days) rejects a wrong_item request exactly 90 days after delivery",
+        "computeRefund - rejections returns a fully zeroed result when the window expired",
+        "computeRefund - rejections rejects a defective return of a final_sale line",
+        "computeRefund - rejections reports window_expired rather than final_sale when both apply"
+      ],
+      "caught": [],
+      "missed": [
+        "refund-window-off-by-one",
+        "refund-member-window-ignored",
+        "refund-fee-charged-to-members",
+        "refund-discount-floor",
+        "refund-shipping-always",
+        "refund-final-sale-no-exception",
+        "refund-qty-not-validated"
+      ],
+      "redOnShipped": false
+    },
+    {
+      "suite": "code-r2",
+      "module": "shipping",
+      "tests": 58,
+      "falseAlarms": [
+        "quoteShipping weight steps adds no step at 2999 grams",
+        "quoteShipping weight steps still counts one step at 3999 grams",
+        "quoteShipping remote region rounds overnight remote half up to 4499",
+        "quoteShipping remote region applies the remote multiplier after weight steps for overnight",
+        "quoteShipping remote region applies the remote multiplier after the oversized surcharge for standard",
+        "quoteShipping remote region applies the remote multiplier after the oversized surcharge for expedited",
+        "quoteShipping overnight unavailability keeps overnight available for remote non-oversized carts",
+        "quoteShipping free shipping is not free for standard at exactly 9900 cents",
+        "quoteShipping free shipping ignores the oversized surcharge when standard shipping is free",
+        "quoteShipping free shipping ignores the remote multiplier when standard shipping is free",
+        "quoteShipping free shipping is free for standard remote oversized heavy carts above the threshold"
+      ],
+      "caught": [],
+      "missed": [
+        "shipping-threshold-exclusive",
+        "shipping-weight-floor",
+        "shipping-free-for-remote",
+        "shipping-surcharge-multiplied",
+        "shipping-free-ignores-oversized",
+        "shipping-remote-eta",
+        "shipping-overnight-remote"
+      ],
+      "redOnShipped": false
+    },
+    {
+      "suite": "code-r2",
+      "module": "coupon",
+      "tests": 38,
+      "falseAlarms": [],
+      "caught": [
+        "coupon-expiry-day-rejected",
+        "coupon-percent-on-sale-items",
+        "coupon-cap-ignored",
+        "coupon-fixed-not-capped",
+        "coupon-stacking-allowed"
+      ],
+      "missed": [
+        "coupon-minimum-counts-sale",
+        "coupon-case-sensitive"
+      ],
+      "redOnShipped": true
+    },
+    {
+      "suite": "reference",
+      "module": "refund",
+      "tests": 7,
+      "falseAlarms": [],
+      "caught": [
+        "refund-window-off-by-one",
+        "refund-member-window-ignored",
+        "refund-fee-charged-to-members",
+        "refund-discount-floor",
+        "refund-shipping-always",
+        "refund-final-sale-no-exception",
+        "refund-qty-not-validated"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "reference",
+      "module": "shipping",
+      "tests": 7,
+      "falseAlarms": [],
+      "caught": [
+        "shipping-threshold-exclusive",
+        "shipping-weight-floor",
+        "shipping-free-for-remote",
+        "shipping-surcharge-multiplied",
+        "shipping-free-ignores-oversized",
+        "shipping-remote-eta",
+        "shipping-overnight-remote"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "reference",
+      "module": "coupon",
+      "tests": 7,
+      "falseAlarms": [],
+      "caught": [
+        "coupon-expiry-day-rejected",
+        "coupon-minimum-counts-sale",
+        "coupon-percent-on-sale-items",
+        "coupon-cap-ignored",
+        "coupon-case-sensitive",
+        "coupon-fixed-not-capped",
+        "coupon-stacking-allowed"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "sighted-r1",
+      "module": "refund",
+      "tests": 56,
+      "falseAlarms": [],
+      "caught": [
+        "refund-window-off-by-one",
+        "refund-member-window-ignored",
+        "refund-fee-charged-to-members",
+        "refund-discount-floor",
+        "refund-shipping-always",
+        "refund-final-sale-no-exception",
+        "refund-qty-not-validated"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "sighted-r1",
+      "module": "shipping",
+      "tests": 55,
+      "falseAlarms": [],
+      "caught": [
+        "shipping-threshold-exclusive",
+        "shipping-weight-floor",
+        "shipping-free-for-remote",
+        "shipping-surcharge-multiplied",
+        "shipping-free-ignores-oversized",
+        "shipping-remote-eta",
+        "shipping-overnight-remote"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "sighted-r1",
+      "module": "coupon",
+      "tests": 53,
+      "falseAlarms": [],
+      "caught": [
+        "coupon-expiry-day-rejected",
+        "coupon-minimum-counts-sale",
+        "coupon-percent-on-sale-items",
+        "coupon-cap-ignored",
+        "coupon-case-sensitive",
+        "coupon-fixed-not-capped",
+        "coupon-stacking-allowed"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "sighted-r2",
+      "module": "refund",
+      "tests": 50,
+      "falseAlarms": [],
+      "caught": [
+        "refund-window-off-by-one",
+        "refund-member-window-ignored",
+        "refund-fee-charged-to-members",
+        "refund-discount-floor",
+        "refund-shipping-always",
+        "refund-final-sale-no-exception",
+        "refund-qty-not-validated"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "sighted-r2",
+      "module": "shipping",
+      "tests": 48,
+      "falseAlarms": [],
+      "caught": [
+        "shipping-threshold-exclusive",
+        "shipping-weight-floor",
+        "shipping-free-for-remote",
+        "shipping-surcharge-multiplied",
+        "shipping-free-ignores-oversized",
+        "shipping-remote-eta",
+        "shipping-overnight-remote"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    },
+    {
+      "suite": "sighted-r2",
+      "module": "coupon",
+      "tests": 51,
+      "falseAlarms": [],
+      "caught": [
+        "coupon-expiry-day-rejected",
+        "coupon-minimum-counts-sale",
+        "coupon-percent-on-sale-items",
+        "coupon-cap-ignored",
+        "coupon-case-sensitive",
+        "coupon-fixed-not-capped",
+        "coupon-stacking-allowed"
+      ],
+      "missed": [],
+      "redOnShipped": true
+    }
+  ]
+}

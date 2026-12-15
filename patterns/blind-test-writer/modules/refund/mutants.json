@@ -1,0 +1,9 @@
+[
+  { "id": "refund-window-off-by-one", "bug": "Day 30 is rejected (uses >= instead of >)", "find": "if (age > windowDays)", "replace": "if (age >= windowDays)" },
+  { "id": "refund-member-window-ignored", "bug": "Members get the 30-day window", "find": "faultReason ? 90 : request.isMember ? 60 : 30", "replace": "faultReason ? 90 : 30" },
+  { "id": "refund-fee-charged-to-members", "bug": "Restocking fee also charged to members", "find": "request.reason === \"changed_mind\" && !request.isMember ?", "replace": "request.reason === \"changed_mind\" ?" },
+  { "id": "refund-discount-floor", "bug": "Discount share truncated instead of rounded", "find": "roundHalfUp((order.orderDiscountCents * returnedGross) / orderGross)", "replace": "Math.floor((order.orderDiscountCents * returnedGross) / orderGross)" },
+  { "id": "refund-shipping-always", "bug": "Shipping refunded for changed_mind too", "find": "const shippingRefundCents = faultReason ? order.shippingPaidCents : 0;", "replace": "const shippingRefundCents = order.shippingPaidCents;" },
+  { "id": "refund-final-sale-no-exception", "bug": "Final-sale lines rejected even when defective", "find": "if (hasFinalSale && !faultReason)", "replace": "if (hasFinalSale)" },
+  { "id": "refund-qty-not-validated", "bug": "Returning more units than bought is accepted", "find": "    if (req.qty > line.qty) throw new RangeError(`cannot return ${req.qty} of ${line.qty} ${req.sku}`);\n", "replace": "" }
+]

@@ -1,0 +1,25 @@
+{
+  "name": "blind-test-writer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference pattern: an agent writes acceptance tests from the spec without ever seeing the code, the tests are locked, and seeded bugs measure whether they catch anything.",
+  "type": "module",
+  "scripts": {
+    "test": "tsx scripts/evaluate.ts --suite reference --suite accepted --strict && tsx scripts/lock-tests.ts verify",
+    "typecheck": "tsc --noEmit",
+    "pack:blind": "tsx scripts/pack-context.ts blind",
+    "pack:sighted": "tsx scripts/pack-context.ts sighted",
+    "lock": "tsx scripts/lock-tests.ts write",
+    "lock:verify": "tsx scripts/lock-tests.ts verify",
+    "eval": "tsx scripts/evaluate.ts",
+    "calibrate": "tsx scripts/evaluate.ts --suite reference --strict",
+    "pilot": "tsx scripts/evaluate.ts --suite blind-r1 --suite blind-r2 --suite sighted-r1 --suite sighted-r2 --suite code-r1 --suite code-r2 --json results/pilot.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.0"
+  },
+  "license": "MIT"
+}

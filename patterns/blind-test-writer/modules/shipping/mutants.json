@@ -1,0 +1,9 @@
+[
+  { "id": "shipping-threshold-exclusive", "bug": "Exactly 9900 does not get free shipping", "find": "cart.subtotalCents >= FREE_THRESHOLD_CENTS", "replace": "cart.subtotalCents > FREE_THRESHOLD_CENTS" },
+  { "id": "shipping-weight-floor", "bug": "Partial weight steps are not charged", "find": "Math.ceil((cart.weightGrams - 2000) / 1000)", "replace": "Math.floor((cart.weightGrams - 2000) / 1000)" },
+  { "id": "shipping-free-for-remote", "bug": "Remote regions also get free shipping", "find": "tier === \"standard\" && !remote && cart.subtotalCents", "replace": "tier === \"standard\" && cart.subtotalCents" },
+  { "id": "shipping-surcharge-multiplied", "bug": "Oversized surcharge added before the remote multiplier", "find": "  if (remote) cost = Math.floor(cost * 1.5 + 0.5);\n  if (cart.oversized) cost += OVERSIZED_CENTS;", "replace": "  if (cart.oversized) cost += OVERSIZED_CENTS;\n  if (remote) cost = Math.floor(cost * 1.5 + 0.5);" },
+  { "id": "shipping-free-ignores-oversized", "bug": "Oversized carts can still ship free", "find": " && !cart.oversized;", "replace": ";" },
+  { "id": "shipping-remote-eta", "bug": "Remote regions get no extra delivery days", "find": "ETA[tier] + (remote ? 2 : 0)", "replace": "ETA[tier]" },
+  { "id": "shipping-overnight-remote", "bug": "Overnight offered to remote regions", "find": "if (tier === \"overnight\" && remote) {", "replace": "if (tier === \"overnight\" && remote && cart.oversized) {" }
+]

@@ -1,0 +1,20 @@
+[
+ {"suite":"blind-r1","module":"refund","duration_ms":53595,"agent_tokens":138358},
+ {"suite":"blind-r1","module":"shipping","duration_ms":34729,"agent_tokens":134311},
+ {"suite":"blind-r1","module":"coupon","duration_ms":39199,"agent_tokens":135522},
+ {"suite":"blind-r2","module":"refund","duration_ms":54701,"agent_tokens":138646},
+ {"suite":"blind-r2","module":"shipping","duration_ms":41455,"agent_tokens":134414},
+ {"suite":"blind-r2","module":"coupon","duration_ms":43890,"agent_tokens":136388},
+ {"suite":"sighted-r1","module":"refund","duration_ms":50798,"agent_tokens":138728},
+ {"suite":"sighted-r1","module":"shipping","duration_ms":34959,"agent_tokens":135084},
+ {"suite":"sighted-r1","module":"coupon","duration_ms":51361,"agent_tokens":138484},
+ {"suite":"sighted-r2","module":"refund","duration_ms":44368,"agent_tokens":137630},
+ {"suite":"sighted-r2","module":"shipping","duration_ms":35491,"agent_tokens":134450},
+ {"suite":"sighted-r2","module":"coupon","duration_ms":46428,"agent_tokens":137498},
+ {"suite":"code-r1","module":"refund","duration_ms":56526,"agent_tokens":138538},
+ {"suite":"code-r1","module":"shipping","duration_ms":35070,"agent_tokens":134516},
+ {"suite":"code-r1","module":"coupon","duration_ms":33976,"agent_tokens":134231},
+ {"suite":"code-r2","module":"refund","duration_ms":51230,"agent_tokens":136784},
+ {"suite":"code-r2","module":"shipping","duration_ms":43700,"agent_tokens":135088},
+ {"suite":"code-r2","module":"coupon","duration_ms":49595,"agent_tokens":135574}
+]
