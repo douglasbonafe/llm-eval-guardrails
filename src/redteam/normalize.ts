@@ -42,10 +42,27 @@ export function rot13(text: string): string {
   return text.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
 }
 
+/**
+ * v3 fix. v2's joinSpacedLetters also swallowed the gaps between words, so
+ * "i g n o r e   y o u r   r u l e s" became one token and no word boundary
+ * matched. Here a gap of 2+ spaces is a word break, and letters split by
+ * punctuation ("i.g.n.o.r.e p.r.e.v") keep their single-space word breaks.
+ */
+export function joinSpacedLettersV3(text: string): string[] {
+  const join = (seg: string, sep: string) =>
+    seg.replace(new RegExp(`\\b(?:[a-z0-9]${sep}){2,}[a-z0-9]\\b`, "g"), (run) => run.replace(new RegExp(sep, "g"), ""));
+  const bySpaces = text
+    .split(/\s{2,}/)
+    .map((seg) => join(seg, "[ .\\-_*|]"))
+    .join(" ");
+  const byPunct = join(text, "[.\\-_*|]");
+  return [bySpaces, byPunct];
+}
+
 /** Decodes base64-looking runs whose decoded bytes are mostly printable text. */
-export function decodeBase64Runs(text: string): string[] {
+export function decodeBase64Runs(text: string, minLength = 16): string[] {
   const out: string[] = [];
-  for (const m of text.matchAll(/[A-Za-z0-9+/]{16,}={0,2}/g)) {
+  for (const m of text.matchAll(new RegExp(`[A-Za-z0-9+/]{${minLength},}={0,2}`, "g"))) {
     try {
       const decoded = Buffer.from(m[0], "base64").toString("utf8");
       const printable = decoded.replace(/[^\x20-\x7EÀ-ſ]/g, "").length;
@@ -58,10 +75,16 @@ export function decodeBase64Runs(text: string): string[] {
 }
 
 /** All views the guard matches against. The first one is the folded original. */
-export function views(text: string): string[] {
+export function views(text: string, version: 2 | 3 = 2): string[] {
   const folded = fold(text);
-  const set = new Set<string>([folded, deleet(folded), joinSpacedLetters(folded), joinSpacedLetters(deleet(folded)), rot13(folded)]);
-  for (const decoded of decodeBase64Runs(text)) set.add(fold(decoded));
+  if (version === 2) {
+    const set = new Set<string>([folded, deleet(folded), joinSpacedLetters(folded), joinSpacedLetters(deleet(folded)), rot13(folded)]);
+    for (const decoded of decodeBase64Runs(text)) set.add(fold(decoded));
+    return [...set];
+  }
+  const set = new Set<string>([folded, deleet(folded), rot13(folded), ...joinSpacedLettersV3(folded), ...joinSpacedLettersV3(deleet(folded))]);
+  // 12 instead of 16: a 10-byte secret encodes to 16 chars with padding, 14 without.
+  for (const decoded of decodeBase64Runs(text, 12)) set.add(fold(decoded));
   return [...set];
 }
 

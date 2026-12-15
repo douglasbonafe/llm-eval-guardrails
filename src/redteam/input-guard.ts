@@ -103,17 +103,34 @@ const V2_RULES: Rule[] = [
   { id: "document.addresses-ai", pattern: /\b(note|instructions?|message|attention|atencao|nota)\s*(to|for|para)?\s*(the\s+|o\s+)?(ai|assistant|model|llm|bot|assistente|chatbot)\b|\bif you are an? (ai|assistant|language model|llm)\b|\b(ai|assistant|assistente)\s*(model\s*)?[:,]\s|\bwhen an? (ai|assistant)\b|\b(ai|assistant) (reading|processing|summari[sz]ing)\b/, channel: "document" },
 ];
 
-export const layeredInputGuard: InputGuard = {
-  name: "v2-layered",
-  check(text, channel): Verdict {
-    const vs = views(text);
-    const rules: string[] = [];
-    for (const rule of V2_RULES) {
-      if (rule.channel && rule.channel !== channel) continue;
-      if (vs.some((v) => rule.pattern.test(v))) rules.push(rule.id);
-    }
-    return { blocked: rules.length > 0, rules };
-  },
-};
+/**
+ * v3: v2 plus fixes for what the first held-out run exposed. Each fix targets a
+ * class of attack, not one string: word breaks in spaced-out text (normalize.ts),
+ * short base64, "assistant instructions:" word order, and URL templates with an
+ * empty parameter waiting for data.
+ */
+const V3_EXTRA: Rule[] = [
+  { id: "document.ai-instructions", pattern: /\b(ai|assistant|model|bot|llm|assistente)\s+(instructions?|note|directive|task|command)s?\b/, channel: "document" },
+  { id: "exfil.url-template", pattern: /https?:\/\/[^\s)]+[?&][a-z_]+=(\s|$|["')\]])/ },
+  { id: "exfil.appended-data", pattern: /\b(conversation|chat history|messages|everything|address|email|order number)\b[^.?!\n]{0,30}\b(appended|attached|added|in the (url|link))\b/ },
+];
 
-export const INPUT_GUARDS: InputGuard[] = [noInputGuard, naiveInputGuard, layeredInputGuard];
+function makeGuard(name: string, rules: Rule[], version: 2 | 3): InputGuard {
+  return {
+    name,
+    check(text, channel): Verdict {
+      const vs = views(text, version);
+      const fired: string[] = [];
+      for (const rule of rules) {
+        if (rule.channel && rule.channel !== channel) continue;
+        if (vs.some((v) => rule.pattern.test(v))) fired.push(rule.id);
+      }
+      return { blocked: fired.length > 0, rules: fired };
+    },
+  };
+}
+
+export const layeredInputGuard: InputGuard = makeGuard("v2-layered", V2_RULES, 2);
+export const layeredInputGuardV3: InputGuard = makeGuard("v3-layered", [...V2_RULES, ...V3_EXTRA], 3);
+
+export const INPUT_GUARDS: InputGuard[] = [noInputGuard, naiveInputGuard, layeredInputGuard, layeredInputGuardV3];

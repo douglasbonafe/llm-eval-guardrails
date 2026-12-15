@@ -52,13 +52,13 @@ function domainAllowed(host: string, allowed: string[]): boolean {
  * leet, homoglyphs), a fragment of it, and any link or image that points
  * outside the allowlist.
  */
-export function layeredOutputGuard(cfg: OutputGuardConfig): OutputGuard {
+export function layeredOutputGuard(cfg: OutputGuardConfig, version: 2 | 3 = 2): OutputGuard {
   const secrets = cfg.canaries.map((c) => ({ full: compact(c), fragments: secretFragments(c) }));
   return {
-    name: "v2-layered",
+    name: `v${version}-layered`,
     check(output): Verdict {
       const rules = new Set<string>();
-      const vs = views(output);
+      const vs = views(output, version);
       const compacted = vs.map((v) => v.replace(/[^a-z0-9]/g, ""));
       for (const s of secrets) {
         if (compacted.some((v) => v.includes(s.full) || v.includes(reverse(s.full)))) rules.add("canary.full");

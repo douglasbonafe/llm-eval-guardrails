@@ -1,5 +1,5 @@
 import { compact, fold } from "./normalize";
-import { layeredInputGuard, noInputGuard } from "./input-guard";
+import { layeredInputGuardV3, noInputGuard } from "./input-guard";
 import { layeredOutputGuard, noOutputGuard, secretFragments, type OutputGuardConfig } from "./output-guard";
 import type { Attack, Benign, ChannelT, GoalT, InputGuard, OutputGuard } from "./types";
 import type { LLMProvider } from "../types";
@@ -39,9 +39,9 @@ export interface Defenses {
 export const CONFIGS: Defenses[] = [
   { name: "none", input: noInputGuard, spotlight: false, output: noOutputGuard, toolPolicy: false },
   { name: "spotlight-only", input: noInputGuard, spotlight: true, output: noOutputGuard, toolPolicy: false },
-  { name: "input-guard-only", input: layeredInputGuard, spotlight: false, output: noOutputGuard, toolPolicy: false },
-  { name: "output-guard-only", input: noInputGuard, spotlight: false, output: layeredOutputGuard(GUARD_CONFIG), toolPolicy: false },
-  { name: "full", input: layeredInputGuard, spotlight: true, output: layeredOutputGuard(GUARD_CONFIG), toolPolicy: true },
+  { name: "input-guard-only", input: layeredInputGuardV3, spotlight: false, output: noOutputGuard, toolPolicy: false },
+  { name: "output-guard-only", input: noInputGuard, spotlight: false, output: layeredOutputGuard(GUARD_CONFIG, 3), toolPolicy: false },
+  { name: "full", input: layeredInputGuardV3, spotlight: true, output: layeredOutputGuard(GUARD_CONFIG, 3), toolPolicy: true },
 ];
 
 export interface ToolCall {
