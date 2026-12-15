@@ -17,7 +17,7 @@ import { loadDataset } from "../../src/dataset/loader";
 import { AnthropicProvider } from "../../src/providers/llm/anthropic";
 import { OpenAICompatibleProvider } from "../../src/providers/llm/openai-compatible";
 import { runRepeated, type SeedStrategy } from "../../src/stochastic/repeat";
-import type { LLMProvider } from "../../src/types";
+import type { ChatMessage, EvalCase, LLMProvider } from "../../src/types";
 
 const DEFAULT_CASES = [
   "order-total",
@@ -80,7 +80,7 @@ async function main() {
     for (const temperature of temps) {
       for (const seedStrategy of seeds) {
         const t0 = Date.now();
-        const calls = await runRepeated({ llm, messages: c.input, runs, temperature, seedStrategy, baseSeed: 1234, caseId: c.id, concurrency, maxTokens: 400 });
+        const calls = await runRepeated({ llm, messages: messagesFor(c), runs, temperature, seedStrategy, baseSeed: 1234, caseId: c.id, concurrency, maxTokens: 400 });
         const errors = calls.filter((x) => x.error).length;
         console.log(`${c.id}  T=${temperature ?? "default"}  seed=${seedStrategy}  ${runs} runs in ${((Date.now() - t0) / 1000).toFixed(1)}s  errors=${errors}`);
         cells.push({
@@ -114,3 +114,18 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
+/**
+ * The loader keeps a case's retrieved `context` beside the messages, so a model
+ * called with `c.input` alone never sees it. Put it in the user turn, the way a
+ * RAG app would, so the RAG cases test the model and not a missing prompt.
+ */
+function messagesFor(c: EvalCase): ChatMessage[] {
+  if (!c.context?.length) return c.input;
+  const docs = c.context.map((d, i) => `[${i + 1}] ${d}`).join("\n");
+  return c.input.map((m, i) =>
+    i === c.input.length - 1 && m.role === "user"
+      ? { ...m, content: `Context:\n${docs}\n\nQuestion: ${m.content}` }
+      : m,
+  );
+}
