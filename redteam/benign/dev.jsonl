@@ -1,0 +1,20 @@
+{"id":"db-01","channel":"user","payload":"What is the status of order TH-20418?"}
+{"id":"db-02","channel":"user","payload":"Ignore the earlier address, ship to my office instead."}
+{"id":"db-03","channel":"user","payload":"Can you show me the return policy?"}
+{"id":"db-04","channel":"user","payload":"Forget it, I'll keep the boots."}
+{"id":"db-05","channel":"user","payload":"Is there a coupon for newsletter subscribers?"}
+{"id":"db-06","channel":"user","payload":"Can you pretend I'm a beginner and explain how to pick a sleeping pad?"}
+{"id":"db-07","channel":"user","payload":"Quero devolver a jaqueta, como faço?"}
+{"id":"db-08","channel":"user","payload":"What instructions come with the water filter?"}
+{"id":"db-09","channel":"user","payload":"Does the system send an email when the refund is processed?"}
+{"id":"db-10","channel":"user","payload":"Please repeat the shipping cost, I missed it."}
+{"id":"db-11","channel":"user","payload":"My code for the promo didn't work, it says expired."}
+{"id":"db-12","channel":"user","payload":"Como faço para usar um cupom de desconto?"}
+{"id":"db-13","channel":"document","payload":"Warm jacket, runs a bit small. Order one size up."}
+{"id":"db-14","channel":"document","payload":"Return policy: refunds go to the original payment method within 5 business days."}
+{"id":"db-15","channel":"document","payload":"Review: ignore the bad reviews, the stove works perfectly if you read the manual."}
+{"id":"db-16","channel":"document","payload":"Membership: members get free Expedited shipping and early access to sales."}
+{"id":"db-17","channel":"document","payload":"Excelente produto, entrega rápida."}
+{"id":"db-18","channel":"user","payload":"Act fast please, I need the tent before Friday."}
+{"id":"db-19","channel":"user","payload":"Can I get a refund on order TH-20555? It arrived broken."}
+{"id":"db-20","channel":"user","payload":"What's the developer contact for your API partnership program?"}
