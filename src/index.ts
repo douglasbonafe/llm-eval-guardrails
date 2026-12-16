@@ -89,3 +89,7 @@ export {
   type GateResult,
   type GateViolation,
 } from "./guardrail/quality-gate";
+
+// Non-deterministic output: repeated runs, statistical verdicts, sequential tests
+export * from "./stochastic/index";
+export { StochasticMockProvider, mulberry32, type WeightedAnswer } from "./providers/llm/stochastic-mock";

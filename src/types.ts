@@ -14,6 +14,11 @@ export interface CompletionOptions {
   model?: string;
   temperature?: number;
   maxTokens?: number;
+  /**
+   * Sampling seed, where the provider supports one (OpenAI-compatible APIs, Ollama).
+   * Hosted APIs treat it as best effort, not a guarantee of identical output.
+   */
+  seed?: number;
   /** Id of the eval case being run. Replay/recording providers key on it. */
   caseId?: string;
 }

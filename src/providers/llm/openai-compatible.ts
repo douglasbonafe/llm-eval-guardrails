@@ -8,6 +8,8 @@ export interface OpenAICompatibleConfig {
   defaultModel: string;
   /** Label used in reports/logs, e.g. "groq". Defaults to "openai-compatible". */
   label?: string;
+  /** Request token logprobs (used for confidence). Some servers reject it; default true. */
+  logprobs?: boolean;
 }
 
 /**
@@ -18,10 +20,12 @@ export class OpenAICompatibleProvider implements LLMProvider {
   readonly name: string;
   private readonly client: OpenAI;
   private readonly defaultModel: string;
+  private readonly logprobs: boolean;
 
   constructor(cfg: OpenAICompatibleConfig) {
     this.name = cfg.label ?? "openai-compatible";
     this.defaultModel = cfg.defaultModel;
+    this.logprobs = cfg.logprobs ?? true;
     this.client = new OpenAI({ apiKey: cfg.apiKey, baseURL: cfg.baseURL });
   }
 
@@ -32,7 +36,8 @@ export class OpenAICompatibleProvider implements LLMProvider {
       messages: options.messages,
       temperature: options.temperature ?? 0,
       max_tokens: options.maxTokens,
-      logprobs: true,
+      ...(options.seed !== undefined ? { seed: options.seed } : {}),
+      ...(this.logprobs ? { logprobs: true } : {}),
     });
 
     const choice = res.choices[0];
